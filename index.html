@@ -2387,21 +2387,31 @@ db.shifts=mergeSameDayShifts(db.shifts);
 function save(){
   db.updatedAt = Date.now();
   const snapshot = JSON.parse(JSON.stringify(db));
+  const rawJson = JSON.stringify(snapshot);
+  try { localStorage.setItem('wm_pro_db', rawJson); } catch {}
   if(isDemoModeEnabled() || isDemoGuestRole()){
-    try { localStorage.setItem('wm_pro_demo_db', JSON.stringify(snapshot)); } catch {}
-    try { sessionStorage.setItem('wm_pro_demo_db', JSON.stringify(snapshot)); } catch {}
-    lastSavedAt = new Date();
-    updateDbStatusUI();
-    return;
+    try { localStorage.setItem('wm_pro_demo_db', rawJson); } catch {}
+    try { sessionStorage.setItem('wm_pro_demo_db', rawJson); } catch {}
   }
-  const storageKey = isAuthenticatedUserRole() ? 'wm_pro_user_db' : 'wm_pro_db';
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(snapshot));
-  } catch {}
+  if(isAuthenticatedUserRole()){
+    try { localStorage.setItem('wm_pro_user_db', rawJson); } catch {}
+  }
+  if(typeof getAccountStorageKeys === 'function'){
+    try{
+      const acctKeys = getAccountStorageKeys();
+      if(acctKeys && acctKeys.dbKey) localStorage.setItem(acctKeys.dbKey, rawJson);
+      if(acctKeys && acctKeys.userDbKey && isAuthenticatedUserRole()) localStorage.setItem(acctKeys.userDbKey, rawJson);
+    }catch{}
+  }
+  try{
+    if(typeof window.name === 'string'){
+      const wnObj = { _wm_db: snapshot };
+      const wnStr = JSON.stringify(wnObj);
+      if(wnStr.length < 1800000) window.name = wnStr;
+    }
+  }catch{}
   lastSavedAt = new Date();
-  if(!isAuthenticatedUserRole()){
-    writeToIDB(snapshot).then(() => updateDbStatusUI());
-  }
+  writeToIDB(snapshot).then(() => updateDbStatusUI());
   updateDbStatusUI();
   if(typeof cloudSchedulePush==='function') cloudSchedulePush();
 }
@@ -3795,6 +3805,16 @@ async function getMyAccountBackupData(){
       }
     }catch{}
   }
+  try{
+    if(typeof window.name === 'string' && window.name.startsWith('{"_wm_db":')){
+      const wnParsed = normalizeAccountDb(JSON.parse(window.name)._wm_db);
+      if(wnParsed && wnParsed.shifts.length){
+        if(!localCandidate || wnParsed.updatedAt > localCandidate.updatedAt){
+          localCandidate = wnParsed;
+        }
+      }
+    }
+  }catch{}
   if(Cloud.token && typeof cloudFetchDb === 'function'){
     try{
       const cloudDb = normalizeAccountDb(await cloudFetchDb());
@@ -4206,12 +4226,25 @@ async function cloudInit(){
       if(!srv){ Cloud.base=0; if(!dbIsEmpty(db) && !db.wipedServerBackup){ Cloud.dirty=true; await cloudPush(); } else cloudStatus('сохранено в облаке'); }
       else{
         Cloud.base=srv.updatedAt;
-        if(!isDemoModeEnabled()){
-          if(dbIsEmpty(db)) db={updatedAt:srv.updatedAt,shifts:mergeSameDayShifts(srv.shifts),weekConfigs:srv.weekConfigs||{}};
-          else{ const before=JSON.stringify(srv.shifts); db=mergeDb(srv,db); if(JSON.stringify(db.shifts)!==before){ Cloud.dirty=true; } }
-          try{localStorage.setItem('wm_pro_db',JSON.stringify(db));}catch{}
-          render();
+        const before=JSON.stringify(srv.shifts);
+        if(dbIsEmpty(db)){
+          db={updatedAt:srv.updatedAt,shifts:mergeSameDayShifts(srv.shifts),weekConfigs:srv.weekConfigs||{}};
+        }else if(Array.isArray(srv.shifts) && srv.shifts.length){
+          db=mergeDb(srv,db);
+          if(JSON.stringify(db.shifts)!==before){ Cloud.dirty=true; }
         }
+        const snapStr=JSON.stringify(db);
+        try{
+          localStorage.setItem('wm_pro_db',snapStr);
+          const acctKeys=typeof getAccountStorageKeys==='function'?getAccountStorageKeys():null;
+          if(acctKeys && acctKeys.dbKey) localStorage.setItem(acctKeys.dbKey,snapStr);
+          if(acctKeys && acctKeys.userDbKey && isAuthenticatedUserRole()) localStorage.setItem(acctKeys.userDbKey,snapStr);
+        }catch{}
+        if(typeof writeToIDB==='function'){
+          try{ await writeToIDB(JSON.parse(snapStr)); }catch{}
+        }
+        render();
+        updateDbStatusUI();
         if(Cloud.dirty) await cloudPush(); else cloudStatus('сохранено в облаке');
       }
     } else cloudStatus(r.status===500?'сервер не настроен':'нет связи с облаком');
