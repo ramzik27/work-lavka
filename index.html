@@ -3892,20 +3892,23 @@ function restoreNonDemoDatabaseForRole(){
 }
 
 function applyHomeDemoBtnVisibility(){
+  const role = getCurrentRole();
+  const isGuest = (role === 'local' || role === 'guest');
   const enabled = getHomeDemoBtnEnabled();
+  const canShowDemoBtn = enabled && isGuest;
   const btn = document.getElementById('homeRegenDemoBtn');
   const ctaRow = document.querySelector('.cta-row');
   if(btn){
-    btn.classList.toggle('demo-active-btn', enabled);
-    btn.classList.toggle('demo-hidden', !enabled);
-    btn.style.display = enabled ? 'inline-flex' : 'none';
+    btn.classList.toggle('demo-active-btn', canShowDemoBtn);
+    btn.classList.toggle('demo-hidden', !canShowDemoBtn);
+    btn.style.display = canShowDemoBtn ? 'inline-flex' : 'none';
   }
   if(ctaRow){
     const editBtn = document.getElementById('openEditModalBtn');
     const editVisible = editBtn && getComputedStyle(editBtn).display !== 'none';
-    if(!enabled && !editVisible){
+    if(!canShowDemoBtn && !editVisible){
       ctaRow.style.gridTemplateColumns = '1fr';
-    }else if(!enabled && editVisible){
+    }else if(!canShowDemoBtn && editVisible){
       ctaRow.style.gridTemplateColumns = '1fr 1fr';
     }else if(editVisible){
       ctaRow.style.gridTemplateColumns = '1fr 1fr auto';
@@ -3913,16 +3916,15 @@ function applyHomeDemoBtnVisibility(){
       ctaRow.style.gridTemplateColumns = '1fr auto';
     }
   }
-  const role = getCurrentRole();
-  const isGuest = (role === 'local' || role === 'guest');
   document.documentElement.classList.toggle('guest-mode', isGuest);
   const toggle = document.getElementById('homeDemoBtnToggle');
   const card = document.getElementById('homeDemoBtnAdminCard');
   const sub = document.getElementById('homeDemoBtnAdminSub');
   if(toggle) toggle.checked = enabled;
   if(card) card.classList.toggle('active', enabled);
-  if(sub) sub.textContent = enabled ? 'Включён · скрыта кнопка перегенерации' : 'Выключен · скрыта кнопка перегенерации';
-  if(sub) sub.textContent = enabled ? 'Включён · кнопка перегенерации видна' : 'Выключен · скрыта кнопка перегенерации';
+  if(sub) sub.textContent = enabled
+    ? (isGuest ? 'Включён · кнопка видна неавторизованным' : 'Включён · отображается только у неавторизованных')
+    : 'Выключен · кнопка скрыта';
   recalcGuestIncome();
 }
 
