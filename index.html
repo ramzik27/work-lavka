@@ -1872,59 +1872,61 @@ html[data-role="guest"] #guestCalcPanel{
         <span class="ios-slider"></span>
       </label>
     </div>
-    <div class="eyebrow" style="margin-bottom:10px">Демо-режим на главной (для неавторизованных)</div>
-    <div class="extra-bonus-card" id="homeDemoBtnAdminCard" style="margin-bottom:14px">
-      <div class="extra-bonus-left">
-        <div>
-          <div class="extra-bonus-title">Кнопка «Перегенерировать демо-данные»</div>
-          <div class="extra-bonus-sub" id="homeDemoBtnAdminSub">Демо-данные и кнопка на главном экране для любой роли</div>
+    <div class="admin-only">
+      <div class="eyebrow" style="margin-bottom:10px">Демо-режим на главной (для неавторизованных)</div>
+      <div class="extra-bonus-card" id="homeDemoBtnAdminCard" style="margin-bottom:14px">
+        <div class="extra-bonus-left">
+          <div>
+            <div class="extra-bonus-title">Кнопка «Перегенерировать демо-данные»</div>
+            <div class="extra-bonus-sub" id="homeDemoBtnAdminSub">Демо-данные и кнопка на главном экране для любой роли</div>
+          </div>
+        </div>
+        <label class="ios-switch" aria-label="Включить или выключить кнопку перегенерации демо-данных на главной">
+          <input type="checkbox" id="homeDemoBtnToggle" checked>
+          <span class="ios-slider"></span>
+        </label>
+      </div>
+      <div class="eyebrow" style="margin-bottom:10px">Приглашение друзей</div>
+      <div class="extra-bonus-card" style="margin-bottom:12px">
+        <div class="extra-bonus-left">
+          <div>
+            <div class="extra-bonus-title">Показывать блок на главной</div>
+            <div class="extra-bonus-sub">Рекламный блок под списком записей</div>
+          </div>
+        </div>
+        <label class="ios-switch" aria-label="Показывать блок приглашения">
+          <input type="checkbox" id="refEnabled">
+          <span class="ios-slider"></span>
+        </label>
+      </div>
+      <div class="formgrid" style="margin-bottom:6px">
+        <div class="field full">
+          <label for="refUrl">Ваша ссылка приглашения</label>
+          <input id="refUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://">
+        </div>
+        <div class="field">
+          <label for="refBonus">Бонус новичку, ₽</label>
+          <input id="refBonus" type="number" inputmode="numeric" min="0" placeholder="например 5000">
+        </div>
+        <div class="field">
+          <label for="refOrders">Заказов для бонуса</label>
+          <input id="refOrders" type="number" inputmode="numeric" min="0" placeholder="например 220">
+        </div>
+        <div class="field">
+          <label for="refCity">Город или условие</label>
+          <input id="refCity" type="text" maxlength="40" autocomplete="off" placeholder="например Москва">
+        </div>
+        <div class="field full">
+          <label for="refText">Текст предложения</label>
+          <input id="refText" type="text" maxlength="160" autocomplete="off">
+        </div>
+        <div class="field full">
+          <label for="refPros">Плюсы Лавки (по одному в строке, до 5)</label>
+          <textarea id="refPros" rows="4" maxlength="400" style="width:100%;box-sizing:border-box;font:inherit"></textarea>
         </div>
       </div>
-      <label class="ios-switch" aria-label="Включить или выключить кнопку перегенерации демо-данных на главной">
-        <input type="checkbox" id="homeDemoBtnToggle" checked>
-        <span class="ios-slider"></span>
-      </label>
+      <div class="notice" id="refStatus" style="margin-bottom:16px"></div>
     </div>
-    <div class="eyebrow" style="margin-bottom:10px">Приглашение друзей (для всех пользователей)</div>
-    <div class="extra-bonus-card" style="margin-bottom:12px">
-      <div class="extra-bonus-left">
-        <div>
-          <div class="extra-bonus-title">Показывать блок на главной</div>
-          <div class="extra-bonus-sub">Рекламный блок под списком записей</div>
-        </div>
-      </div>
-      <label class="ios-switch" aria-label="Показывать блок приглашения">
-        <input type="checkbox" id="refEnabled">
-        <span class="ios-slider"></span>
-      </label>
-    </div>
-    <div class="formgrid" style="margin-bottom:6px">
-      <div class="field full">
-        <label for="refUrl">Ваша ссылка приглашения</label>
-        <input id="refUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://">
-      </div>
-      <div class="field">
-        <label for="refBonus">Бонус новичку, ₽</label>
-        <input id="refBonus" type="number" inputmode="numeric" min="0" placeholder="например 5000">
-      </div>
-      <div class="field">
-        <label for="refOrders">Заказов для бонуса</label>
-        <input id="refOrders" type="number" inputmode="numeric" min="0" placeholder="например 220">
-      </div>
-      <div class="field">
-        <label for="refCity">Город или условие</label>
-        <input id="refCity" type="text" maxlength="40" autocomplete="off" placeholder="например Москва">
-      </div>
-      <div class="field full">
-        <label for="refText">Текст предложения</label>
-        <input id="refText" type="text" maxlength="160" autocomplete="off">
-      </div>
-      <div class="field full">
-        <label for="refPros">Плюсы Лавки (по одному в строке, до 5)</label>
-        <textarea id="refPros" rows="4" maxlength="400" style="width:100%;box-sizing:border-box;font:inherit"></textarea>
-      </div>
-    </div>
-    <div class="notice" id="refStatus" style="margin-bottom:16px"></div>
     <div class="admin-only">
     <div class="eyebrow" style="margin-bottom:10px">Локальная база данных, сервер и резервная копия</div>
     <div class="db-info-card">
