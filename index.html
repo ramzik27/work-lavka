@@ -1344,6 +1344,81 @@ html[data-role="guest"] #guestCalcPanel{
   }
 }
 
+
+.calc-sliders-list{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+.slider-row-card{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:12px 14px;
+}
+.slider-row-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:10px;
+  margin-bottom:8px;
+}
+.slider-row-label{
+  font-size:13px;
+  font-weight:750;
+  color:var(--muted);
+}
+.slider-row-value{
+  font-size:15px;
+  font-weight:850;
+  color:var(--text);
+  font-variant-numeric:tabular-nums;
+}
+.lavka-range{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  height:8px;
+  border-radius:999px;
+  background:var(--line);
+  outline:none;
+  cursor:pointer;
+  touch-action:pan-y;
+}
+.lavka-range::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  appearance:none;
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  background:var(--blue);
+  border:3px solid var(--panel);
+  box-shadow:0 3px 10px rgba(0,168,255,.35);
+  cursor:pointer;
+  transition:transform .12s ease, background .15s ease;
+}
+.lavka-range::-webkit-slider-thumb:active{
+  transform:scale(1.12);
+  background:var(--blue-dark);
+}
+.lavka-range::-moz-range-thumb{
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  background:var(--blue);
+  border:3px solid var(--panel);
+  box-shadow:0 3px 10px rgba(0,168,255,.35);
+  cursor:pointer;
+}
+.slider-bounds{
+  display:flex;
+  justify-content:space-between;
+  font-size:11px;
+  color:var(--muted);
+  margin-top:6px;
+  font-variant-numeric:tabular-nums;
+}
+
 </style>
 <script>document.documentElement.dataset.role=/tgWebAppData=/.test(location.hash)?'pending':'local';</script>
 <script async src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1495,30 +1570,47 @@ html[data-role="guest"] #guestCalcPanel{
     <div class="panel" id="guestCalcPanel">
       <h2>
         <span>Калькулятор примерного дохода</span>
-        <span class="chart-hint visible">расчёт</span>
+        <span class="chart-hint visible">ползунки</span>
       </h2>
-      <div class="formgrid">
-        <div class="field">
-          <label for="calcDaysInput">Количество дней</label>
-          <input id="calcDaysInput" type="number" inputmode="numeric" min="1" max="31" step="1" value="5">
+
+      <div class="calc-sliders-list">
+        <div class="slider-row-card">
+          <div class="slider-row-head">
+            <label class="slider-row-label" for="calcDaysInput">Количество рабочих дней</label>
+            <span class="slider-row-value" id="calcDaysVal">22 дн.</span>
+          </div>
+          <input class="lavka-range" id="calcDaysInput" type="range" min="1" max="31" step="1" value="22">
+          <div class="slider-bounds"><span>1</span><span>15</span><span>31</span></div>
         </div>
-        <div class="field">
-          <label for="calcHoursInput">Часов в день</label>
-          <input id="calcHoursInput" type="number" inputmode="decimal" min="1" max="24" step="0.5" value="9">
-        </div>
-        <div class="field">
-          <label for="calcHourRateInput">Ставка слота, ₽/ч</label>
-          <input id="calcHourRateInput" type="number" inputmode="decimal" min="0" step="1" value="190">
-        </div>
-        <div class="field">
-          <label for="calcOrdersPerHourInput">Заказов в час</label>
-          <input id="calcOrdersPerHourInput" type="number" inputmode="decimal" min="0" step="0.1" value="3">
-        </div>
-        <div class="field full">
-          <label for="calcOrderRateInput">Цена за 1 заказ, ₽</label>
-          <input id="calcOrderRateInput" type="number" inputmode="decimal" min="0" step="1" value="100">
+
+        <div class="slider-row-card">
+          <div class="slider-row-head">
+            <label class="slider-row-label" for="calcHoursInput">Количество часов в день</label>
+            <span class="slider-row-value" id="calcHoursVal">10 ч</span>
+          </div>
+          <input class="lavka-range" id="calcHoursInput" type="range" min="1" max="16" step="0.5" value="10">
+          <div class="slider-bounds"><span>1 ч</span><span>8 ч</span><span>16 ч</span></div>
         </div>
       </div>
+
+      <div class="extra-bonus-card" id="calcTopRatingCard" style="margin-top:12px;margin-bottom:0">
+        <div class="extra-bonus-left">
+          <div class="extra-bonus-icon" style="background:var(--blue);box-shadow:0 3px 10px rgba(0,168,255,.28)" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="extra-bonus-title" id="calcRateHeadline">Ставка 160 ₽ в час</div>
+            <div class="extra-bonus-sub" id="calcRateHint">С рейтингом ТОП можно получать 190 ₽ в час</div>
+          </div>
+        </div>
+        <label class="ios-switch" aria-label="Рейтинг ТОП — ставка 190 ₽ в час">
+          <input type="checkbox" id="calcTopRatingToggle">
+          <span class="ios-slider"></span>
+        </label>
+      </div>
+
       <div class="calc-hero-box">
         <div>
           <div class="eyebrow">Примерный доход</div>
@@ -1527,18 +1619,14 @@ html[data-role="guest"] #guestCalcPanel{
         </div>
         <div class="delta" id="calcPerDayBadge">0 ₽ / день</div>
       </div>
-      <div class="calc-grid-3">
-        <div class="day-stat-card">
-          <div class="day-stat-label">За слоты</div>
-          <div class="day-stat-val" id="calcSlotsSum">0 ₽</div>
-        </div>
-        <div class="day-stat-card">
-          <div class="day-stat-label">За заказы</div>
-          <div class="day-stat-val" id="calcOrdersSum">0 ₽</div>
-        </div>
+      <div class="calc-grid-3" style="grid-template-columns:repeat(2,minmax(0,1fr))">
         <div class="day-stat-card">
           <div class="day-stat-label">Всего часов</div>
           <div class="day-stat-val" id="calcHoursSum">0 ч</div>
+        </div>
+        <div class="day-stat-card">
+          <div class="day-stat-label">Заказов за период</div>
+          <div class="day-stat-val" id="calcOrdersSum">0</div>
         </div>
       </div>
     </div>
@@ -2090,7 +2178,9 @@ function makeRandomDemoBackup(){
   const today = new Date();
   today.setHours(12, 0, 0, 0);
 
-  // Build candidate days over the last ~35 days up to today
+  const workDaysCount = randDemoStep(20, 26, 1);
+
+  // Build candidate days over the last 35 days up to today
   const candidates = [];
   for(let offset = 34; offset >= 0; offset--){
     const d = addDays(today, -offset);
@@ -2099,19 +2189,17 @@ function makeRandomDemoBackup(){
     candidates.push({ d, offset, isWeekend });
   }
 
-  // Pick ~22 working days across the window (preferring weekdays, with occasional weekend shifts)
   const workingDays = [];
   for(const item of candidates){
-    if(workingDays.length >= 22) break;
+    if(workingDays.length >= workDaysCount) break;
     const remainDays = candidates.length - workingDays.indexOf(item) - 1;
-    const needLeft = 22 - workingDays.length;
-    const prob = item.isWeekend ? 0.25 : 0.85;
+    const needLeft = workDaysCount - workingDays.length;
+    const prob = item.isWeekend ? 0.35 : 0.9;
     if(remainDays + 1 <= needLeft || Math.random() < prob){
       workingDays.push(item.d);
     }
   }
-  // Ensure we have at most 22 working days (closest to today if extra)
-  const selectedDays = workingDays.slice(-22);
+  const selectedDays = workingDays.slice(-workDaysCount);
 
   const shifts = [];
   const weekConfigs = {};
@@ -2125,10 +2213,10 @@ function makeRandomDemoBackup(){
     const extraBonus20 = Math.random() < 0.25;
     const effOrderRate = baseOrderRate + (extraBonus20 ? 20 : 0);
 
-    // 8–12 hours per shift (with 0.5h realism)
-    const hours = randDemoStep(8, 12, 0.5);
-    // ~3 orders per hour with natural variance (around 2.6 - 3.4 orders/h)
-    const ordersPerHour = randDemoStep(2.6, 3.4, 0.1);
+    // 9–14 часов в день строго в диапазоне [9, 14]
+    const hours = randDemoStep(9, 14, 0.5);
+    // 3–5 заказов в час строго в диапазоне [3, 5]
+    const ordersPerHour = randDemoStep(3, 5, 0.1);
     const orders = Math.max(1, Math.round(hours * ordersPerHour));
 
     const slots = Number((hours * hourRate).toFixed(2));
@@ -3752,22 +3840,50 @@ function applyHomeDemoBtnVisibility(){
   recalcGuestIncome();
 }
 
+function updateSliderFill(rangeEl){
+  if(!rangeEl) return;
+  const min = Number(rangeEl.min) || 0;
+  const max = Number(rangeEl.max) || 100;
+  const val = Number(rangeEl.value) || 0;
+  const pctFill = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+  rangeEl.style.background = `linear-gradient(90deg, var(--blue) 0%, var(--blue) ${pctFill}%, var(--line) ${pctFill}%, var(--line) 100%)`;
+}
+
 function recalcGuestIncome(){
   const daysEl = document.getElementById('calcDaysInput');
   const hoursEl = document.getElementById('calcHoursInput');
-  const hRateEl = document.getElementById('calcHourRateInput');
-  const oRateEl = document.getElementById('calcOrderRateInput');
-  const oPhEl = document.getElementById('calcOrdersPerHourInput');
-  if(!daysEl || !hoursEl || !hRateEl || !oRateEl || !oPhEl) return;
+  const topEl = document.getElementById('calcTopRatingToggle');
+  if(!daysEl || !hoursEl) return;
+
+  [daysEl, hoursEl].forEach(updateSliderFill);
 
   const days = Math.max(0, Number(daysEl.value) || 0);
   const hoursPerDay = Math.max(0, Number(hoursEl.value) || 0);
-  const hourRate = Math.max(0, Number(hRateEl.value) || 0);
-  const orderRate = Math.max(0, Number(oRateEl.value) || 0);
-  const ordersPerHour = Math.max(0, Number(oPhEl.value) || 0);
+  const isTop = Boolean(topEl && topEl.checked);
+  const hourRate = isTop ? 190 : 160;
+  const orderRate = 100;
+  const ordersPerHour = 4;
+
+  const daysValEl = document.getElementById('calcDaysVal');
+  const hoursValEl = document.getElementById('calcHoursVal');
+  const rateHeadlineEl = document.getElementById('calcRateHeadline');
+  const rateHintEl = document.getElementById('calcRateHint');
+  const topCardEl = document.getElementById('calcTopRatingCard');
+
+  if(daysValEl) daysValEl.textContent = `${fmt(days)} дн.`;
+  if(hoursValEl) hoursValEl.textContent = `${fmt(hoursPerDay)} ч`;
+  if(topCardEl) topCardEl.classList.toggle('active', isTop);
+  if(rateHeadlineEl){
+    rateHeadlineEl.textContent = isTop ? 'Ставка 190 ₽ в час · рейтинг ТОП' : 'Ставка 160 ₽ в час';
+  }
+  if(rateHintEl){
+    rateHintEl.textContent = isTop
+      ? 'Активен рейтинг ТОП (190 ₽/ч вместо 160 ₽/ч)'
+      : 'С рейтингом ТОП можно получать 190 ₽ в час';
+  }
 
   const totalHours = days * hoursPerDay;
-  const totalOrders = totalHours * ordersPerHour;
+  const totalOrders = Math.round(totalHours * ordersPerHour);
   const slotsPay = totalHours * hourRate;
   const ordersPay = totalOrders * orderRate;
   const totalIncome = slotsPay + ordersPay;
@@ -3776,15 +3892,18 @@ function recalcGuestIncome(){
   document.getElementById('calcTotalIncome').textContent = money(totalIncome);
   document.getElementById('calcBreakdownSub').textContent = `${fmt(totalHours)} ч всего · ${ordersText(totalOrders)}`;
   document.getElementById('calcPerDayBadge').textContent = `${money(perDay)} / день`;
-  document.getElementById('calcSlotsSum').textContent = money(slotsPay);
-  document.getElementById('calcOrdersSum').textContent = money(ordersPay);
   document.getElementById('calcHoursSum').textContent = `${fmt(totalHours)} ч`;
+  document.getElementById('calcOrdersSum').textContent = fmt(totalOrders);
 }
 
-['calcDaysInput','calcHoursInput','calcHourRateInput','calcOrderRateInput','calcOrdersPerHourInput'].forEach(id=>{
+['calcDaysInput','calcHoursInput'].forEach(id=>{
   const el = document.getElementById(id);
   if(el) el.addEventListener('input', recalcGuestIncome);
 });
+const topRatingEl = document.getElementById('calcTopRatingToggle');
+if(topRatingEl){
+  topRatingEl.addEventListener('change', recalcGuestIncome);
+}
 recalcGuestIncome();
 
 function setHomeDemoBtnEnabled(enabled, syncCloud = false){
