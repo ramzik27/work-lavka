@@ -3050,7 +3050,7 @@ async function exportBackupJson(filename, jsonText){
     if(typeof File==='function' && navigator.canShare){
       const file=new File([blob],filename,{type:mime});
       if(navigator.canShare({files:[file]})){
-        await navigator.share({files:[file],title:filename});
+        await navigator.share({files:[file]});
         toast('Резервная копия готова к сохранению');
         return;
       }
