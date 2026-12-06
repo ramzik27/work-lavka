@@ -1260,6 +1260,7 @@ html.dark-theme .secondary:active{
   transform:scale(.96);
 }
 html:not([data-role="admin"]) .admin-only{display:none!important}
+html:not([data-role="local"]):not([data-role="guest"]) .guest-only{display:none!important}
 html[data-role="local"] .tg-only,html[data-role="pending"] .tg-only{display:none!important}
 .real-admin-only{display:none}
 html[data-real="admin"] .real-admin-only{display:block}
@@ -1342,6 +1343,7 @@ html[data-real="admin"] .real-admin-only{display:block}
     <button class="edit-cta" id="openEditModalBtn" type="button">✎ Изменить</button>
   </div>
   <button class="secondary" id="shareBtn" type="button" style="width:100%;margin-top:10px;font-weight:750">Поделиться итогом</button>
+  <button class="secondary guest-only" id="homeRegenDemoBtn" type="button" style="width:100%;margin-top:8px;font-weight:750;color:var(--blue-dark);border-color:var(--hero-border);background:var(--blue-soft)">🎲 Перегенерировать демо-данные</button>
 
   <div class="grid">
     <div class="stat">
@@ -1509,7 +1511,8 @@ html[data-real="admin"] .real-admin-only{display:block}
     <div class="notice" style="margin-top:0;margin-bottom:14px">
       Локальный кэш будет удалён, а состояние восстановится из бэкапа, загруженного на сервер (ручной импорт при этом не считается серверным бэкапом).
     </div>
-    <div class="formactions">
+    <button class="secondary" type="button" id="regenDemoDataBtn" style="width:100%;margin-bottom:10px;font-weight:750;color:var(--blue-dark);border-color:var(--hero-border);background:var(--blue-soft)">🎲 Перегенерировать демо-данные</button>
+    <div class="formactions" style="margin-top:0">
       <button class="secondary" type="button" data-close="resetCacheModal">Отмена</button>
       <button class="primary" type="button" id="confirmResetCacheBtn" style="background:var(--red);box-shadow:0 6px 18px rgba(229,72,77,.24)">Да, сбросить кэш</button>
     </div>
@@ -1588,6 +1591,19 @@ html[data-real="admin"] .real-admin-only{display:block}
       </label>
     </div>
     <div class="admin-only">
+    <div class="eyebrow" style="margin-bottom:10px">Демо-режим на главной (для неавторизованных)</div>
+    <div class="extra-bonus-card" id="homeDemoBtnAdminCard" style="margin-bottom:14px">
+      <div class="extra-bonus-left">
+        <div>
+          <div class="extra-bonus-title">Кнопка «Перегенерировать демо-данные»</div>
+          <div class="extra-bonus-sub" id="homeDemoBtnAdminSub">Показывать гостям на главном экране</div>
+        </div>
+      </div>
+      <label class="ios-switch" aria-label="Включить или выключить кнопку перегенерации демо-данных на главной">
+        <input type="checkbox" id="homeDemoBtnToggle" checked>
+        <span class="ios-slider"></span>
+      </label>
+    </div>
     <div class="eyebrow" style="margin-bottom:10px">Приглашение друзей (для всех пользователей)</div>
     <div class="extra-bonus-card" style="margin-bottom:12px">
       <div class="extra-bonus-left">
@@ -1641,6 +1657,7 @@ html[data-real="admin"] .real-admin-only{display:block}
       <button class="secondary" type="button" id="importBtn" style="flex:1">Импорт JSON</button>
       <input type="file" id="importFile" accept="application/json" hidden>
     </div>
+    <button class="secondary" type="button" id="settingsRegenDemoBtn" style="width:100%;margin-top:10px;font-weight:750;color:var(--blue-dark);border-color:var(--hero-border);background:var(--blue-soft)">🎲 Перегенерировать демо-данные</button>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
       <button class="secondary" type="button" id="resetCacheBtn" style="width:100%;font-weight:750">Сброс до бэкапа</button>
       <button class="secondary danger" type="button" id="wipeAllBtn" style="width:100%;font-weight:750;border-color:rgba(229,72,77,.35)">Полное обнуление</button>
@@ -2038,10 +2055,13 @@ function makeDefaultLatestBackup(){
 
 let db;
 if(isDemoGuestRole()){
-  try{db=JSON.parse(sessionStorage.getItem('wm_pro_demo_db'))}catch{}
+  try{db=JSON.parse(localStorage.getItem('wm_pro_demo_db') || sessionStorage.getItem('wm_pro_demo_db'))}catch{}
   if(!db || !Array.isArray(db.shifts) || !db.shifts.length){
     db = makeRandomDemoBackup();
+    try{localStorage.setItem('wm_pro_demo_db', JSON.stringify(db));}catch{}
     try{sessionStorage.setItem('wm_pro_demo_db', JSON.stringify(db));}catch{}
+  }else{
+    try{localStorage.setItem('wm_pro_demo_db', JSON.stringify(db));}catch{}
   }
 }else if(isAuthenticatedUserRole()){
   try{db=JSON.parse(localStorage.getItem('wm_pro_user_db'))}catch{}
@@ -2064,6 +2084,7 @@ function save(){
   db.updatedAt = Date.now();
   const snapshot = JSON.parse(JSON.stringify(db));
   if(isDemoGuestRole()){
+    try { localStorage.setItem('wm_pro_demo_db', JSON.stringify(snapshot)); } catch {}
     try { sessionStorage.setItem('wm_pro_demo_db', JSON.stringify(snapshot)); } catch {}
     lastSavedAt = new Date();
     updateDbStatusUI();
@@ -2741,6 +2762,35 @@ async function fetchRealServerOrSeedBackup(){
   };
 }
 
+function regenerateDemoDataNow(){
+  const fresh = makeRandomDemoBackup();
+  db = {
+    updatedAt: Date.now(),
+    shifts: mergeSameDayShifts(fresh.shifts || []),
+    weekConfigs: JSON.parse(JSON.stringify(fresh.weekConfigs || {}))
+  };
+  try {
+    localStorage.setItem('wm_pro_demo_db', JSON.stringify(db));
+    sessionStorage.setItem('wm_pro_demo_db', JSON.stringify(db));
+  } catch {}
+  lastSavedAt = new Date();
+  activeBreakdownSlice = null;
+  lastAddedDateKey = null;
+  lastAddedSummaryDate = null;
+  inspectedDateKey = null;
+  cursorDate = getLiveTodayDate();
+  resetForm();
+  render();
+  updateDbStatusUI();
+  closeModalById('resetCacheModal');
+  closeModalById('settingsModal');
+  toast('Демо-данные перегенерированы');
+}
+
+document.getElementById('homeRegenDemoBtn')?.addEventListener('click', regenerateDemoDataNow);
+document.getElementById('regenDemoDataBtn')?.addEventListener('click', regenerateDemoDataNow);
+document.getElementById('settingsRegenDemoBtn')?.addEventListener('click', regenerateDemoDataNow);
+
 document.getElementById('confirmResetCacheBtn').addEventListener('click', async ()=>{
   const srv = await fetchRealServerOrSeedBackup();
   if(!srv || !srv.shifts || !srv.shifts.length){
@@ -3396,6 +3446,7 @@ function setRole(r){
   if(a&&u){ a.classList.toggle('on',eff==='admin'); u.classList.toggle('on',eff!=='admin'); }
   showAccount();
   if(typeof renderMoney==='function'){ renderMoney(); fillRefInputs(); }
+  if(typeof applyHomeDemoBtnVisibility==='function'){ applyHomeDemoBtnVisibility(); }
 }
 function setViewAs(v){
   try{ localStorage.setItem('wm_view_as',v); }catch{}
@@ -3464,12 +3515,58 @@ async function cloudPull(){
     render(); cloudStatus('сохранено в облаке');
   }
 }
+const HOME_DEMO_BTN_LS = 'wm_home_demo_btn_enabled';
+function getHomeDemoBtnEnabled(){
+  if(Cloud.refCfg && typeof Cloud.refCfg.showHomeDemoBtn === 'boolean'){
+    return Cloud.refCfg.showHomeDemoBtn;
+  }
+  try{
+    const saved = localStorage.getItem(HOME_DEMO_BTN_LS);
+    if(saved === '0') return false;
+    if(saved === '1') return true;
+  }catch{}
+  return true;
+}
+
+function applyHomeDemoBtnVisibility(){
+  const enabled = getHomeDemoBtnEnabled();
+  const btn = document.getElementById('homeRegenDemoBtn');
+  if(btn){
+    btn.style.display = enabled ? '' : 'none';
+  }
+  const toggle = document.getElementById('homeDemoBtnToggle');
+  const card = document.getElementById('homeDemoBtnAdminCard');
+  const sub = document.getElementById('homeDemoBtnAdminSub');
+  if(toggle) toggle.checked = enabled;
+  if(card) card.classList.toggle('active', enabled);
+  if(sub) sub.textContent = enabled ? 'Включена · видна неавторизованным' : 'Выключена · скрыта на сайте';
+}
+
+function setHomeDemoBtnEnabled(enabled, syncCloud = true){
+  const flag = Boolean(enabled);
+  try{ localStorage.setItem(HOME_DEMO_BTN_LS, flag ? '1' : '0'); }catch{}
+  const baseRef = getRefCfg();
+  const nextRef = { ...baseRef, showHomeDemoBtn: flag };
+  if(Cloud.role === 'admin'){
+    Cloud.refCfg = nextRef;
+    try{ localStorage.setItem('wm_ref_cfg_cloud', JSON.stringify(nextRef)); }catch{}
+    if(syncCloud) cloudPushRef();
+  }else if(Cloud.role === 'local'){
+    try{ localStorage.setItem(REF_KEY, JSON.stringify(nextRef)); }catch{}
+  }
+  applyHomeDemoBtnVisibility();
+}
+
 let refPushTimer=null;
 function cloudPushRef(){
   clearTimeout(refPushTimer);
   refPushTimer=setTimeout(async()=>{
-    try{ const r=await cloudApi('PUT','/api/config',{ref:Cloud.refCfg}); if(!r.ok) toast(r.status===400?'Ссылка должна начинаться с https://':'Не удалось сохранить блок'); }
-    catch{ toast('Нет сети: блок не сохранён для всех'); }
+    try{
+      const payload = { ...(Cloud.refCfg || getRefCfg()), showHomeDemoBtn: getHomeDemoBtnEnabled() };
+      const r=await cloudApi('PUT','/api/config',{ref: payload, showHomeDemoBtn: payload.showHomeDemoBtn});
+      if(!r.ok) toast(r.status===400?'Ссылка должна начинаться с https://':'Не удалось сохранить настройки');
+    }
+    catch{ toast('Нет сети: настройки не сохранены для всех'); }
   },900);
 }
 function showAccount(){
@@ -3485,10 +3582,34 @@ async function loadAdminStats(){
   const el=document.getElementById('acctStats');
   if(r&&r.ok&&el) el.textContent='Пользователей: '+r.data.total+' · активных за 7 дней: '+r.data.active7+' · новых за 7 дней: '+r.data.new7;
 }
+async function syncPublicSiteConfig(){
+  try{
+    const c = await cloudApi('GET', '/api/config');
+    if(c && c.ok && c.data){
+      const remoteRef = c.data.ref || {};
+      const flag = typeof c.data.showHomeDemoBtn === 'boolean'
+        ? c.data.showHomeDemoBtn
+        : (typeof remoteRef.showHomeDemoBtn === 'boolean' ? remoteRef.showHomeDemoBtn : undefined);
+      Cloud.refCfg = flag === undefined ? remoteRef : { ...remoteRef, showHomeDemoBtn: flag };
+      try{ localStorage.setItem('wm_ref_cfg_cloud', JSON.stringify(Cloud.refCfg)); }catch{}
+      if(typeof flag === 'boolean'){
+        try{ localStorage.setItem(HOME_DEMO_BTN_LS, flag ? '1' : '0'); }catch{}
+      }
+      renderMoney();
+      fillRefInputs();
+      applyHomeDemoBtnVisibility();
+    }
+  }catch{}
+}
+
 async function cloudInit(){
+  applyHomeDemoBtnVisibility();
   const tg=window.Telegram&&window.Telegram.WebApp;
   const inTg=!!(tg&&tg.initData);
-  if(!inTg && Cloud.role==='local') return;            // обычный браузер: всё локально, все функции доступны
+  if(!inTg && Cloud.role==='local'){
+    await syncPublicSiteConfig();
+    return;
+  }
   if(tg){ try{ tg.ready(); tg.expand(); }catch{} }
   let sess=null; try{ sess=JSON.parse(localStorage.getItem(CLOUD_LS)||'null'); }catch{}
   let ok=false;
@@ -3532,9 +3653,19 @@ async function cloudInit(){
       }
     } else cloudStatus(r.status===500?'сервер не настроен':'нет связи с облаком');
     const c=await cloudApi('GET','/api/config');
-    if(c.ok){ Cloud.refCfg=c.data.ref; try{localStorage.setItem('wm_ref_cfg_cloud',JSON.stringify(c.data.ref||{}));}catch{} }
+    if(c.ok){
+      const remoteRef = c.data.ref || {};
+      const flag = typeof c.data.showHomeDemoBtn === 'boolean'
+        ? c.data.showHomeDemoBtn
+        : (typeof remoteRef.showHomeDemoBtn === 'boolean' ? remoteRef.showHomeDemoBtn : undefined);
+      Cloud.refCfg = flag === undefined ? remoteRef : { ...remoteRef, showHomeDemoBtn: flag };
+      try{localStorage.setItem('wm_ref_cfg_cloud',JSON.stringify(Cloud.refCfg));}catch{}
+      if(typeof flag === 'boolean'){
+        try{localStorage.setItem(HOME_DEMO_BTN_LS, flag ? '1' : '0');}catch{}
+      }
+    }
   }catch{ cloudStatus('нет связи с облаком'); }
-  renderMoney(); fillRefInputs(); loadAdminStats();
+  renderMoney(); fillRefInputs(); applyHomeDemoBtnVisibility(); loadAdminStats();
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) cloudPull(); });
   window.addEventListener('online',()=>{ if(Cloud.dirty) cloudPush(); else cloudPull(); });
 }
@@ -3602,9 +3733,20 @@ function fillRefInputs(){
   const $=id=>document.getElementById(id);
   if(!$('refUrl')) return;
   fillRefInputs();
+  const demoBtnToggle = $('homeDemoBtnToggle');
+  if(demoBtnToggle){
+    demoBtnToggle.checked = getHomeDemoBtnEnabled();
+    demoBtnToggle.addEventListener('change', ()=>{
+      const on = Boolean(demoBtnToggle.checked);
+      setHomeDemoBtnEnabled(on, true);
+      toast(on ? 'Кнопка демо-данных включена на главной' : 'Кнопка демо-данных скрыта на главной');
+    });
+  }
+  applyHomeDemoBtnVisibility();
+
   const commit=(changedBonus)=>{
     const prev=getRefCfg();
-    const next={enabled:$('refEnabled').checked,url:$('refUrl').value.trim(),bonus:$('refBonus').value.trim(),orders:$('refOrders').value.trim(),city:$('refCity').value.trim(),text:$('refText').value.trim(),pros:$('refPros').value,bonusDate:prev.bonusDate};
+    const next={enabled:$('refEnabled').checked,url:$('refUrl').value.trim(),bonus:$('refBonus').value.trim(),orders:$('refOrders').value.trim(),city:$('refCity').value.trim(),text:$('refText').value.trim(),pros:$('refPros').value,bonusDate:prev.bonusDate,showHomeDemoBtn:getHomeDemoBtnEnabled()};
     if(changedBonus){ next.bonusDate = next.bonus ? new Date(getLiveTodayStr()+'T12:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}) : ''; }
     saveRefCfg(next); renderMoney();
   };
