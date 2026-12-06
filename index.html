@@ -745,6 +745,7 @@ button{cursor:pointer}
   width:100%;
   max-width:540px;
   max-height:92dvh;
+  overflow-x:hidden;
   overflow-y:auto;
   -webkit-overflow-scrolling:touch;
   background:var(--panel);
@@ -822,6 +823,14 @@ button{cursor:pointer}
   .modal-sheet{border-radius:20px;border:1px solid var(--line);padding:22px;transform:scale(.96)}
   .modal-backdrop.open .modal-sheet{transform:scale(1)}
   .sheet-handle{display:none}
+}
+@media(max-width:420px){
+  .modal-sheet{padding:12px 14px calc(22px + var(--safe-bottom))}
+  .view-switch{gap:5px}
+  .view-switch button{padding:8px 4px;font-size:11.5px;border-radius:11px}
+  .extra-bonus-card{padding:12px}
+  .extra-bonus-title{font-size:13px}
+  .extra-bonus-sub{font-size:11.5px}
 }
 @media(max-width:360px){
   .formgrid,.day-cards-grid{grid-template-columns:1fr}
@@ -1075,13 +1084,23 @@ button{cursor:pointer}
   background:linear-gradient(135deg,#eef2ff 0%,#e4ebff 100%);
   border:1px solid #d5dfff;
   border-radius:18px;
-  padding:13px 15px;
+  padding:13px 14px;
   margin-bottom:12px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:12px;
+  gap:10px;
+  max-width:100%;
+  min-width:0;
   transition:background .28s ease, border-color .28s ease, box-shadow .28s ease;
+}
+.extra-bonus-left > div{
+  min-width:0;
+}
+.extra-bonus-title,
+.extra-bonus-sub{
+  overflow-wrap:anywhere;
+  word-break:break-word;
 }
 .extra-bonus-card.active{
   background:linear-gradient(135deg,#e3e9ff 0%,#d7e2ff 100%);
@@ -1258,7 +1277,7 @@ html[data-role="local"] .tg-only,html[data-role="pending"] .tg-only{display:none
 .real-admin-only{display:none}
 html[data-real="admin"] .real-admin-only{display:block}
 .view-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
-.view-switch button{padding:9px 8px;border-radius:12px;border:1.5px solid rgba(0,168,255,.35);background:transparent;color:inherit;font:inherit;font-weight:750;font-size:13px}
+.view-switch button{min-width:0;padding:9px 6px;border-radius:12px;border:1.5px solid rgba(0,168,255,.35);background:transparent;color:inherit;font:inherit;font-weight:750;font-size:clamp(11px,3.1vw,13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .view-switch button.on{background:#00a8ff;border-color:#00a8ff;color:#fff}
 .acct-card{margin-bottom:14px;padding:14px;border-radius:16px;background:rgba(0,168,255,.10);font-size:14px;line-height:1.5}
 .acct-card b{font-weight:800}
