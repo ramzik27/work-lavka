@@ -1859,7 +1859,91 @@ const BACKUP_SEED = {
   weekConfigs: {"2026-11-16": {"orders": 256, "bonus": 6900, "hourRate": 190, "orderRate": 83}, "2026-11-09": {"orders": 90, "bonus": 6900, "hourRate": 160, "orderRate": 107}, "2026-10-26": {"orders": 90, "bonus": 3340, "hourRate": 160, "orderRate": 90}, "2026-11-02": {"orders": 256, "bonus": 0, "hourRate": 160, "orderRate": 78}, "2026-11-23": {"orders": 183, "bonus": 6090, "hourRate": 160, "orderRate": 93}, "2026-11-30": {"orders": 195, "bonus": 10000, "hourRate": 190, "orderRate": 133}, "2026-12-07": {"orders": 195, "bonus": 10000, "hourRate": 190, "orderRate": 133}}
 };
 
+function getCurrentRole(){
+  return document.documentElement.dataset.role || 'local';
+}
+
+function isDemoGuestRole(){
+  const r = getCurrentRole();
+  return r === 'local';
+}
+
+function isAuthenticatedUserRole(){
+  const r = getCurrentRole();
+  return r !== 'local' && r !== 'admin';
+}
+
+function randDemoStep(min, max, step = 1){
+  const steps = Math.max(0, Math.round((max - min) / step));
+  return Number((min + Math.floor(Math.random() * (steps + 1)) * step).toFixed(2));
+}
+
+function makeRandomDemoBackup(){
+  const baseShifts = Array.isArray(BACKUP_SEED?.shifts) ? BACKUP_SEED.shifts : [];
+  const baseConfigs = BACKUP_SEED?.weekConfigs || {};
+  const today = new Date();
+  today.setHours(12, 0, 0, 0);
+
+  const shifts = [];
+  for(let offset = 13; offset >= 0; offset--){
+    if(offset === 2 || offset === 9) continue;
+    const d = addDays(today, -offset);
+    const dateStr = iso(d);
+    const wKey = weekKey(d);
+    const sample = baseShifts[(13 - offset) % Math.max(baseShifts.length, 1)] || {};
+    const cfg = baseConfigs[wKey] || DEFAULT_WEEK_CONFIG;
+
+    shifts.push({
+      id: `demo_${dateStr}`,
+      date: dateStr,
+      rate: Number(cfg.hourRate || sample.rate || 190),
+      orderRate: Number(cfg.orderRate || sample.orderRate || 133),
+      extraBonus20: Boolean(sample.extraBonus20) && Math.random() < 0.3,
+      slots: randDemoStep(850, 2550, 10),
+      orderPay: randDemoStep(1200, 6800, 50),
+      tips: Math.random() < 0.65 ? randDemoStep(50, 550, 10) : 0,
+      bonus: Math.random() < 0.25 ? randDemoStep(350, 3500, 50) : 0
+    });
+  }
+
+  const weekConfigs = {};
+  const curW = weekKey(today);
+  const prevW = weekKey(addDays(today, -7));
+  weekConfigs[prevW] = {
+    orders: randDemoStep(150, 240, 5),
+    bonus: randDemoStep(5000, 10000, 500),
+    hourRate: 190,
+    orderRate: 133
+  };
+  weekConfigs[curW] = {
+    orders: randDemoStep(160, 256, 5),
+    bonus: randDemoStep(6000, 10000, 500),
+    hourRate: 190,
+    orderRate: 133
+  };
+
+  return {
+    updatedAt: Date.now(),
+    shifts: mergeSameDayShifts(shifts),
+    weekConfigs
+  };
+}
+
+function makeEmptyUserBackup(){
+  return {
+    updatedAt: Date.now(),
+    shifts: [],
+    weekConfigs: {}
+  };
+}
+
 function makeDefaultLatestBackup(){
+  if(isDemoGuestRole()){
+    return makeRandomDemoBackup();
+  }
+  if(isAuthenticatedUserRole()){
+    return makeEmptyUserBackup();
+  }
   return {
     updatedAt: Date.now(),
     shifts: mergeSameDayShifts(JSON.parse(JSON.stringify(BACKUP_SEED.shifts))),
@@ -1868,13 +1952,24 @@ function makeDefaultLatestBackup(){
 }
 
 let db;
-try{db=JSON.parse(localStorage.getItem('wm_pro_db'))}catch{}
-if(!db || !Array.isArray(db.shifts)){
-  db={
-    updatedAt: Date.now(),
-    shifts: [],
-    weekConfigs: {}
-  };
+if(isDemoGuestRole()){
+  try{db=JSON.parse(sessionStorage.getItem('wm_pro_demo_db'))}catch{}
+  if(!db || !Array.isArray(db.shifts)){
+    db = makeRandomDemoBackup();
+    try{sessionStorage.setItem('wm_pro_demo_db', JSON.stringify(db));}catch{}
+  }
+}else if(isAuthenticatedUserRole()){
+  try{db=JSON.parse(localStorage.getItem('wm_pro_user_db'))}catch{}
+  if(!db || !Array.isArray(db.shifts)){
+    db = makeEmptyUserBackup();
+    try{localStorage.setItem('wm_pro_user_db', JSON.stringify(db));}catch{}
+  }
+}else{
+  try{db=JSON.parse(localStorage.getItem('wm_pro_db'))}catch{}
+  if(!db || !Array.isArray(db.shifts)){
+    db = makeDefaultLatestBackup();
+    try{localStorage.setItem('wm_pro_db', JSON.stringify(db));}catch{}
+  }
 }
 if(!db.weekConfigs) db.weekConfigs={};
 
@@ -1928,11 +2023,20 @@ db.shifts=mergeSameDayShifts(db.shifts);
 function save(){
   db.updatedAt = Date.now();
   const snapshot = JSON.parse(JSON.stringify(db));
+  if(isDemoGuestRole()){
+    try { sessionStorage.setItem('wm_pro_demo_db', JSON.stringify(snapshot)); } catch {}
+    lastSavedAt = new Date();
+    updateDbStatusUI();
+    return;
+  }
+  const storageKey = isAuthenticatedUserRole() ? 'wm_pro_user_db' : 'wm_pro_db';
   try {
-    localStorage.setItem('wm_pro_db', JSON.stringify(snapshot));
+    localStorage.setItem(storageKey, JSON.stringify(snapshot));
   } catch {}
   lastSavedAt = new Date();
-  writeToIDB(snapshot).then(() => updateDbStatusUI());
+  if(!isAuthenticatedUserRole()){
+    writeToIDB(snapshot).then(() => updateDbStatusUI());
+  }
   updateDbStatusUI();
   if(typeof cloudSchedulePush==='function') cloudSchedulePush();
 }
@@ -1958,6 +2062,15 @@ function normalizeBackupPayload(raw){
 }
 
 async function fetchServerBackup(forceRefresh = false){
+  if(isDemoGuestRole()){
+    cachedServerBackup = makeRandomDemoBackup();
+    return cachedServerBackup;
+  }
+  if(isAuthenticatedUserRole()){
+    const d = typeof cloudFetchDb === 'function' ? await cloudFetchDb() : null;
+    cachedServerBackup = (d && Array.isArray(d.shifts)) ? normalizeBackupPayload(d) : makeEmptyUserBackup();
+    return cachedServerBackup;
+  }
   if(Cloud.role!=='local'){
     const d = await cloudFetchDb();
     cachedServerBackup = (d && d.shifts && d.shifts.length) ? normalizeBackupPayload(d) : makeDefaultLatestBackup();
