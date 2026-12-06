@@ -1834,7 +1834,6 @@ html[data-role="guest"] #guestCalcPanel{
     <div class="acct-card tg-only" id="acctCard">
       <div><b id="acctName">—</b><span class="acct-role" id="acctRole"></span></div>
       <div class="muted" id="acctSync">Синхронизация: —</div>
-      <div class="muted admin-only" id="acctStats"></div>
       <div class="real-admin-only">
         <div class="muted" style="margin-top:8px">Режим просмотра</div>
         <div class="view-switch" role="group" aria-label="Режим просмотра">
@@ -1927,11 +1926,12 @@ html[data-role="guest"] #guestCalcPanel{
     </div>
     <div class="notice" id="refStatus" style="margin-bottom:16px"></div>
     <div class="admin-only">
-    <div class="eyebrow" style="margin-bottom:10px">Локальная база данных и резервная копия</div>
+    <div class="eyebrow" style="margin-bottom:10px">Локальная база данных, сервер и резервная копия</div>
     <div class="db-info-card">
       <div class="db-info-row"><span class="muted">Хранилище:</span><b id="dbEngineLabel">IndexedDB + LocalStorage</b></div>
       <div class="db-info-row"><span class="muted">Записей в базе:</span><b id="dbRecordsCount">0</b></div>
       <div class="db-info-row"><span class="muted">Последнее сохранение:</span><b id="dbSettingsSaved">—</b></div>
+      <div class="db-info-row" id="adminServerStatsRow"><span class="muted">Сервер · пользователи:</span><b id="acctStats">—</b></div>
     </div>
     <div class="actions">
       <button class="secondary" type="button" id="exportBtn" style="flex:1">Экспорт JSON</button>
@@ -4040,7 +4040,7 @@ async function loadAdminStats(){
   if(Cloud.realRole!=='admin') return;
   const r=await cloudApi('GET','/api/stats').catch(()=>null);
   const el=document.getElementById('acctStats');
-  if(r&&r.ok&&el) el.textContent='Пользователей: '+r.data.total+' · активных за 7 дней: '+r.data.active7+' · новых за 7 дней: '+r.data.new7;
+  if(r&&r.ok&&el) el.textContent=r.data.total+' всего · '+r.data.active7+' за 7 дн. · +'+r.data.new7+' новых';
 }
 async function syncPublicSiteConfig(){
   try{
