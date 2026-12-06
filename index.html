@@ -910,11 +910,15 @@ button{cursor:pointer}
   padding:6px 0;
 }
 .db-info-row > span:first-child{
-  flex:0 0 auto;
+  flex:0 1 auto;
+  min-width:0;
 }
 .db-info-row > b{
+  flex:0 0 auto;
+  max-width:62%;
   text-align:right;
-  word-break:break-word;
+  white-space:normal;
+  overflow-wrap:anywhere;
 }
 
 
@@ -1916,7 +1920,6 @@ html[data-role="guest"] #guestCalcPanel{
       </div>
     </div>
     <div class="notice" id="refStatus" style="margin-bottom:16px"></div>
-    </div>
     <div class="admin-only">
     <div class="eyebrow" style="margin-bottom:10px">Локальная база данных и резервная копия</div>
     <div class="db-info-card">
