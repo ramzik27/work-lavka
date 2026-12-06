@@ -1257,7 +1257,7 @@ html:not([data-role="local"]):not([data-role="guest"]) .guest-only:not(.demo-act
 html[data-role="local"] .tg-only,html[data-role="pending"] .tg-only{display:none!important}
 .real-admin-only{display:none}
 html[data-real="admin"] .real-admin-only{display:block}
-.view-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.view-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
 .view-switch button{padding:9px 8px;border-radius:12px;border:1.5px solid rgba(0,168,255,.35);background:transparent;color:inherit;font:inherit;font-weight:750;font-size:13px}
 .view-switch button.on{background:#00a8ff;border-color:#00a8ff;color:#fff}
 .acct-card{margin-bottom:14px;padding:14px;border-radius:16px;background:rgba(0,168,255,.10);font-size:14px;line-height:1.5}
@@ -1602,10 +1602,10 @@ html[data-role="guest"] #guestCalcPanel{
         <div class="slider-row-card">
           <div class="slider-row-head">
             <label class="slider-row-label" for="calcHoursInput">Количество часов в день</label>
-            <span class="slider-row-value" id="calcHoursVal">10 ч</span>
+            <span class="slider-row-value" id="calcHoursVal">12 ч</span>
           </div>
-          <input class="lavka-range" id="calcHoursInput" type="range" min="4" max="14" step="1" value="10">
-          <div class="slider-bounds"><span>4 ч</span><span>9 ч</span><span>14 ч</span></div>
+          <input class="lavka-range" id="calcHoursInput" type="range" min="1" max="16" step="1" value="12">
+          <div class="slider-bounds"><span>1 ч</span><span>8 ч</span><span>16 ч</span></div>
         </div>
       </div>
 
@@ -1793,8 +1793,9 @@ html[data-role="guest"] #guestCalcPanel{
       <div class="real-admin-only">
         <div class="muted" style="margin-top:8px">Режим просмотра</div>
         <div class="view-switch" role="group" aria-label="Режим просмотра">
-          <button type="button" id="viewAdminBtn">Администратор</button>
-          <button type="button" id="viewUserBtn">Как пользователь</button>
+          <button type="button" id="viewAdminBtn">Админ</button>
+          <button type="button" id="viewUserBtn">Пользователь</button>
+          <button type="button" id="viewGuestBtn">Гость</button>
         </div>
       </div>
     </div>
@@ -3694,13 +3695,23 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
 /* ====== ВХОД ЧЕРЕЗ TELEGRAM, РОЛИ И ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ ======
    Роль определяет СЕРВЕР (ADMIN_IDS). Скрытие кнопок на экране — только удобство, не защита. */
 const CLOUD_LS='wm_cloud_session', CLOUD_UID='wm_cloud_uid';
-function getViewAs(){ try{ return localStorage.getItem('wm_view_as')==='user'?'user':'admin'; }catch{ return 'admin'; } }
+function getViewAs(){
+  try{
+    const v=localStorage.getItem('wm_view_as');
+    return (v==='user'||v==='guest')?v:'admin';
+  }catch{ return 'admin'; }
+}
 function setRole(r){
   Cloud.realRole=r;
-  const eff=(r==='admin' && getViewAs()==='user')?'user':r;
+  const v=getViewAs();
+  const eff=(r==='admin' && (v==='user'||v==='guest'))?v:r;
   Cloud.role=eff; document.documentElement.dataset.role=eff; document.documentElement.dataset.real=r;
-  const a=document.getElementById('viewAdminBtn'), u=document.getElementById('viewUserBtn');
-  if(a&&u){ a.classList.toggle('on',eff==='admin'); u.classList.toggle('on',eff!=='admin'); }
+  const a=document.getElementById('viewAdminBtn'), u=document.getElementById('viewUserBtn'), g=document.getElementById('viewGuestBtn');
+  if(a&&u){
+    a.classList.toggle('on',eff==='admin');
+    u.classList.toggle('on',eff==='user');
+    if(g) g.classList.toggle('on',eff==='guest');
+  }
   showAccount();
   if(typeof renderMoney==='function'){ renderMoney(); fillRefInputs(); }
   if(typeof applyHomeDemoBtnVisibility==='function'){ applyHomeDemoBtnVisibility(); }
@@ -3708,11 +3719,12 @@ function setRole(r){
 function setViewAs(v){
   try{ localStorage.setItem('wm_view_as',v); }catch{}
   setRole(Cloud.realRole);
-  toast(v==='user'?'Режим: как обычный пользователь':'Режим: администратор');
+  toast(v==='guest'?'Режим: как гость':(v==='user'?'Режим: как обычный пользователь':'Режим: администратор'));
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('#viewAdminBtn')) setViewAs('admin');
   else if(e.target.closest('#viewUserBtn')) setViewAs('user');
+  else if(e.target.closest('#viewGuestBtn')) setViewAs('guest');
 });
 async function cloudApi(method, path, body){
   const res = await fetch(path, {
@@ -3959,7 +3971,7 @@ function showAccount(){
   if(!nm) return;
   const u=Cloud.user||{};
   nm.textContent=(u.name||'Аккаунт')+(u.username?' (@'+u.username+')':'')+(u.id?' · ID '+u.id:'');
-  rl.textContent=Cloud.realRole==='admin'?(Cloud.role==='admin'?'Администратор':'Админ · вид пользователя'):'Пользователь';
+  rl.textContent=Cloud.realRole==='admin'?(Cloud.role==='admin'?'Администратор':(Cloud.role==='guest'?'Админ · вид гостя':'Админ · вид пользователя')):'Пользователь';
 }
 async function loadAdminStats(){
   if(Cloud.realRole!=='admin') return;
