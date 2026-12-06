@@ -1904,8 +1904,6 @@ function mergeSameDayShifts(list){
   return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
 }
 
-db.shifts=mergeSameDayShifts(db.shifts);
-
 function getCurrentRole(){
   return document.documentElement.dataset.role || 'local';
 }
@@ -2678,8 +2676,33 @@ document.getElementById('resetCacheBtn').addEventListener('click', async ()=>{
   if (countEl && srv) countEl.textContent = String(srv.shifts.length);
 });
 
+async function fetchRealServerOrSeedBackup(){
+  if(navigator.onLine !== false){
+    for(const endpoint of SERVER_BACKUP_ENDPOINTS){
+      try{
+        const sep = endpoint.includes('?') ? '&' : '?';
+        const res = await fetch(`${endpoint}${sep}_ts=${Date.now()}`, {
+          cache: 'no-store',
+          headers: { 'Accept': 'application/json' }
+        });
+        if(!res.ok) continue;
+        const ct = res.headers.get('content-type') || '';
+        if(ct.includes('text/html')) continue;
+        const json = await res.json();
+        const normalized = normalizeBackupPayload(json);
+        if(normalized && normalized.shifts.length) return normalized;
+      }catch(_err){}
+    }
+  }
+  return {
+    updatedAt: Date.now(),
+    shifts: mergeSameDayShifts(JSON.parse(JSON.stringify(BACKUP_SEED.shifts))),
+    weekConfigs: JSON.parse(JSON.stringify(BACKUP_SEED.weekConfigs))
+  };
+}
+
 document.getElementById('confirmResetCacheBtn').addEventListener('click', async ()=>{
-  const srv = await fetchServerBackup(true);
+  const srv = await fetchRealServerOrSeedBackup();
   if(!srv || !srv.shifts || !srv.shifts.length){
     closeModalById('resetCacheModal');
     toast('Копии на сервере нет, записи не тронуты');
@@ -2687,10 +2710,13 @@ document.getElementById('confirmResetCacheBtn').addEventListener('click', async 
   }
   db = {
     updatedAt: Date.now(),
-    shifts: JSON.parse(JSON.stringify(srv.shifts)),
-    weekConfigs: JSON.parse(JSON.stringify(srv.weekConfigs))
+    shifts: mergeSameDayShifts(JSON.parse(JSON.stringify(srv.shifts))),
+    weekConfigs: JSON.parse(JSON.stringify(srv.weekConfigs || {}))
   };
-  try { localStorage.removeItem('wm_pro_db'); } catch {}
+  try {
+    localStorage.removeItem('wm_pro_db');
+    sessionStorage.removeItem('wm_pro_demo_db');
+  } catch {}
   try {
     if ('indexedDB' in window) {
       await new Promise((resolve) => {
@@ -2701,11 +2727,7 @@ document.getElementById('confirmResetCacheBtn').addEventListener('click', async 
       });
     }
   } catch {}
-  db.updatedAt = Date.now();
-  try { localStorage.setItem('wm_pro_db', JSON.stringify(db)); } catch {}
-  lastSavedAt = new Date();
-  writeToIDB(JSON.parse(JSON.stringify(db))).then(() => updateDbStatusUI());
-  updateDbStatusUI();
+  save();
   Cloud.dirty = false;
   clearTimeout(Cloud.timer);
   if (Cloud.token) cloudStatus('сохранено в облаке');
@@ -2754,7 +2776,7 @@ document.getElementById('confirmWipeAllBtn').addEventListener('click', async ()=
     weekConfigs: {},
     wipedServerBackup: true
   };
-  try { localStorage.removeItem('wm_pro_db'); } catch {}
+  try { localStorage.removeItem('wm_pro_db'); localStorage.removeItem('wm_pro_user_db'); sessionStorage.removeItem('wm_pro_demo_db'); } catch {}
   try {
     if ('indexedDB' in window) {
       await new Promise((resolve) => {
