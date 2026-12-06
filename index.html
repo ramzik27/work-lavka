@@ -1307,14 +1307,24 @@ html[data-real="admin"] .real-admin-only{display:block}
 .acct-role{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:800;background:#00a8ff;color:#fff}
 
 .cta-row{
-  display:grid;
-  grid-template-columns:1fr 1fr auto;
+  display:flex;
+  justify-content:center;
+  align-items:stretch;
   gap:10px;
   margin:14px 0;
-  align-items:stretch;
 }
-.cta-row.single-cta{
-  grid-template-columns:1fr auto;
+.cta-row > .main-cta,
+.cta-row > .edit-cta{
+  flex:1 1 0;
+  width:auto;
+  min-width:0;
+}
+.cta-row.single-cta > .main-cta:only-child{
+  flex:0 1 auto;
+  width:auto;
+  min-width:min(240px, 100%);
+  padding-left:28px;
+  padding-right:28px;
 }
 .dice-cta{
   width:50px;
@@ -3745,6 +3755,92 @@ function getViewAs(){
     return (v==='user'||v==='guest')?v:'admin';
   }catch{ return 'admin'; }
 }
+function getAccountStorageKeys(){
+  const uid = Cloud?.user?.id ? String(Cloud.user.id) : '';
+  return {
+    dbKey: uid ? `wm_pro_db_u_${uid}` : 'wm_pro_db',
+    userDbKey: uid ? `wm_pro_user_db_u_${uid}` : 'wm_pro_user_db'
+  };
+}
+
+function normalizeAccountDb(raw){
+  if(!raw || typeof raw !== 'object' || !Array.isArray(raw.shifts)) return null;
+  return {
+    updatedAt: Number(raw.updatedAt) || Date.now(),
+    shifts: mergeSameDayShifts(JSON.parse(JSON.stringify(raw.shifts))),
+    weekConfigs: JSON.parse(JSON.stringify(raw.weekConfigs || BACKUP_SEED.weekConfigs || {}))
+  };
+}
+
+async function getMyAccountBackupData(){
+  const { dbKey, userDbKey } = getAccountStorageKeys();
+  let localCandidate = null;
+  for(const key of [dbKey, userDbKey, 'wm_pro_db', 'wm_pro_user_db']){
+    try{
+      const parsed = normalizeAccountDb(JSON.parse(localStorage.getItem(key) || 'null'));
+      if(parsed && parsed.shifts.length){
+        if(!localCandidate || parsed.updatedAt > localCandidate.updatedAt){
+          localCandidate = parsed;
+        }
+      }
+    }catch{}
+  }
+  if(typeof readFromIDB === 'function'){
+    try{
+      const idbParsed = normalizeAccountDb(await readFromIDB());
+      if(idbParsed && idbParsed.shifts.length){
+        if(!localCandidate || idbParsed.updatedAt > localCandidate.updatedAt){
+          localCandidate = idbParsed;
+        }
+      }
+    }catch{}
+  }
+  if(Cloud.token && typeof cloudFetchDb === 'function'){
+    try{
+      const cloudDb = normalizeAccountDb(await cloudFetchDb());
+      if(cloudDb && cloudDb.shifts.length){
+        if(!localCandidate || cloudDb.updatedAt >= localCandidate.updatedAt){
+          return cloudDb;
+        }
+      }
+    }catch{}
+  }
+  if(localCandidate){
+    return localCandidate;
+  }
+  return {
+    updatedAt: Date.now(),
+    shifts: mergeSameDayShifts(JSON.parse(JSON.stringify(BACKUP_SEED.shifts))),
+    weekConfigs: JSON.parse(JSON.stringify(BACKUP_SEED.weekConfigs))
+  };
+}
+
+async function loadMyBackupForRole(targetRole){
+  const { dbKey, userDbKey } = getAccountStorageKeys();
+  const backup = await getMyAccountBackupData();
+  db = {
+    updatedAt: backup.updatedAt,
+    shifts: mergeSameDayShifts(JSON.parse(JSON.stringify(backup.shifts || []))),
+    weekConfigs: JSON.parse(JSON.stringify(backup.weekConfigs || {}))
+  };
+  try{
+    localStorage.setItem(dbKey, JSON.stringify(db));
+    localStorage.setItem('wm_pro_db', JSON.stringify(db));
+    if(targetRole === 'user'){
+      localStorage.setItem(userDbKey, JSON.stringify(db));
+      localStorage.setItem('wm_pro_user_db', JSON.stringify(db));
+    }
+  }catch{}
+  if(typeof writeToIDB === 'function'){
+    try{ await writeToIDB(JSON.parse(JSON.stringify(db))); }catch{}
+  }
+  lastSavedAt = new Date();
+  cursorDate = getLiveTodayDate();
+  if(typeof render === 'function') render();
+  if(typeof updateDbStatusUI === 'function') updateDbStatusUI();
+  if(Cloud.token && typeof cloudPull === 'function') cloudPull();
+}
+
 function setRole(r){
   Cloud.realRole=r;
   const v=getViewAs();
@@ -3755,6 +3851,10 @@ function setRole(r){
     a.classList.toggle('on',eff==='admin');
     u.classList.toggle('on',eff==='user');
     if(g) g.classList.toggle('on',eff==='guest');
+  }
+  if(eff==='admin' || eff==='user'){
+    document.documentElement.classList.remove('guest-mode');
+    loadMyBackupForRole(eff);
   }
   showAccount();
   if(typeof renderMoney==='function'){ renderMoney(); fillRefInputs(); }
@@ -3908,15 +4008,9 @@ function applyHomeDemoBtnVisibility(){
   if(ctaRow){
     const editBtn = document.getElementById('openEditModalBtn');
     const editVisible = editBtn && getComputedStyle(editBtn).display !== 'none';
-    if(!canShowDemoBtn && !editVisible){
-      ctaRow.style.gridTemplateColumns = '1fr';
-    }else if(!canShowDemoBtn && editVisible){
-      ctaRow.style.gridTemplateColumns = '1fr 1fr';
-    }else if(editVisible){
-      ctaRow.style.gridTemplateColumns = '1fr 1fr auto';
-    }else{
-      ctaRow.style.gridTemplateColumns = '1fr auto';
-    }
+    const isSingleCentered = !canShowDemoBtn && !editVisible;
+    ctaRow.classList.toggle('single-cta', isSingleCentered);
+    ctaRow.style.gridTemplateColumns = '';
   }
   document.documentElement.classList.toggle('guest-mode', isGuest);
   const toggle = document.getElementById('homeDemoBtnToggle');
