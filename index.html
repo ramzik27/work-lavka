@@ -1924,48 +1924,88 @@ function randDemoStep(min, max, step = 1){
 }
 
 function makeRandomDemoBackup(){
-  const baseShifts = Array.isArray(BACKUP_SEED?.shifts) ? BACKUP_SEED.shifts : [];
   const baseConfigs = BACKUP_SEED?.weekConfigs || {};
   const today = new Date();
   today.setHours(12, 0, 0, 0);
 
-  const shifts = [];
-  for(let offset = 13; offset >= 0; offset--){
-    if(offset === 2 || offset === 9) continue;
+  // Build candidate days over the last ~35 days up to today
+  const candidates = [];
+  for(let offset = 34; offset >= 0; offset--){
     const d = addDays(today, -offset);
+    const dow = d.getDay(); // 0=Sun..6=Sat
+    const isWeekend = (dow === 0 || dow === 6);
+    candidates.push({ d, offset, isWeekend });
+  }
+
+  // Pick ~22 working days across the window (preferring weekdays, with occasional weekend shifts)
+  const workingDays = [];
+  for(const item of candidates){
+    if(workingDays.length >= 22) break;
+    const remainDays = candidates.length - workingDays.indexOf(item) - 1;
+    const needLeft = 22 - workingDays.length;
+    const prob = item.isWeekend ? 0.25 : 0.85;
+    if(remainDays + 1 <= needLeft || Math.random() < prob){
+      workingDays.push(item.d);
+    }
+  }
+  // Ensure we have at most 22 working days (closest to today if extra)
+  const selectedDays = workingDays.slice(-22);
+
+  const shifts = [];
+  const weekConfigs = {};
+
+  for(const d of selectedDays){
     const dateStr = iso(d);
     const wKey = weekKey(d);
-    const sample = baseShifts[(13 - offset) % Math.max(baseShifts.length, 1)] || {};
     const cfg = baseConfigs[wKey] || DEFAULT_WEEK_CONFIG;
+    const hourRate = Number(cfg.hourRate || DEFAULT_WEEK_CONFIG.hourRate);
+    const baseOrderRate = Number(cfg.orderRate || DEFAULT_WEEK_CONFIG.orderRate);
+    const extraBonus20 = Math.random() < 0.25;
+    const effOrderRate = baseOrderRate + (extraBonus20 ? 20 : 0);
+
+    // 8–12 hours per shift (with 0.5h realism)
+    const hours = randDemoStep(8, 12, 0.5);
+    // ~3 orders per hour with natural variance (around 2.6 - 3.4 orders/h)
+    const ordersPerHour = randDemoStep(2.6, 3.4, 0.1);
+    const orders = Math.max(1, Math.round(hours * ordersPerHour));
+
+    const slots = Number((hours * hourRate).toFixed(2));
+    const orderPay = Number((orders * effOrderRate).toFixed(2));
+    const tips = Math.random() < 0.65 ? randDemoStep(50, 550, 10) : 0;
+    const bonus = Math.random() < 0.22 ? randDemoStep(350, 3000, 50) : 0;
 
     shifts.push({
       id: `demo_${dateStr}`,
       date: dateStr,
-      rate: Number(cfg.hourRate || sample.rate || 190),
-      orderRate: Number(cfg.orderRate || sample.orderRate || 133),
-      extraBonus20: Boolean(sample.extraBonus20) && Math.random() < 0.3,
-      slots: randDemoStep(850, 2550, 10),
-      orderPay: randDemoStep(1200, 6800, 50),
-      tips: Math.random() < 0.65 ? randDemoStep(50, 550, 10) : 0,
-      bonus: Math.random() < 0.25 ? randDemoStep(350, 3500, 50) : 0
+      rate: hourRate,
+      orderRate: baseOrderRate,
+      extraBonus20,
+      slots,
+      orderPay,
+      tips,
+      bonus
     });
+
+    if(!weekConfigs[wKey]){
+      weekConfigs[wKey] = {
+        orders: Number(cfg.orders) || 195,
+        bonus: Number(cfg.bonus) || 6900,
+        hourRate,
+        orderRate: baseOrderRate
+      };
+    }
   }
 
-  const weekConfigs = {};
   const curW = weekKey(today);
-  const prevW = weekKey(addDays(today, -7));
-  weekConfigs[prevW] = {
-    orders: randDemoStep(150, 240, 5),
-    bonus: randDemoStep(5000, 10000, 500),
-    hourRate: 190,
-    orderRate: 133
-  };
-  weekConfigs[curW] = {
-    orders: randDemoStep(160, 256, 5),
-    bonus: randDemoStep(6000, 10000, 500),
-    hourRate: 190,
-    orderRate: 133
-  };
+  if(!weekConfigs[curW]){
+    const curCfg = baseConfigs[curW] || DEFAULT_WEEK_CONFIG;
+    weekConfigs[curW] = {
+      orders: Number(curCfg.orders) || 195,
+      bonus: Number(curCfg.bonus) || 6900,
+      hourRate: Number(curCfg.hourRate) || DEFAULT_WEEK_CONFIG.hourRate,
+      orderRate: Number(curCfg.orderRate) || DEFAULT_WEEK_CONFIG.orderRate
+    };
+  }
 
   return {
     updatedAt: Date.now(),
