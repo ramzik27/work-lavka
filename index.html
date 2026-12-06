@@ -3043,10 +3043,62 @@ document.getElementById('saveGoals').onclick=()=>{
   save();render();closeModalById('weekSettingsModal');toast('Настройки недели сохранены');
 };
 
+async function exportBackupJson(filename, jsonText){
+  const mime='application/json;charset=utf-8';
+  const blob=new Blob([jsonText],{type:mime});
+  try{
+    if(typeof File==='function' && navigator.canShare){
+      const file=new File([blob],filename,{type:mime});
+      if(navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:filename});
+        toast('Резервная копия готова к сохранению');
+        return;
+      }
+    }
+  }catch(err){
+    if(err && err.name==='AbortError') return;
+  }
+  const url=URL.createObjectURL(blob);
+  try{
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=filename;
+    a.rel='noopener';
+    a.style.display='none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }catch{}
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    try{
+      await navigator.clipboard.writeText(jsonText);
+      toast('JSON скопирован в буфер обмена');
+      return;
+    }catch{}
+  }
+  let modal=document.getElementById('lavka-json-export-modal');
+  if(!modal){
+    modal=document.createElement('div');
+    modal.id='lavka-json-export-modal';
+    modal.style.cssText='position:fixed;inset:0;background:rgba(17,19,21,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.innerHTML='<div style="background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:16px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px;"><div style="font-weight:800;font-size:16px;">Резервная копия JSON</div><textarea id="lavka-json-export-area" readonly style="width:100%;height:200px;font-size:12px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--input-bg);color:var(--text);"></textarea><div style="display:flex;gap:8px;"><button id="lavka-json-copy-btn" type="button" class="primary" style="flex:1;">Скопировать</button><button id="lavka-json-close-btn" type="button" class="secondary">Закрыть</button></div></div>';
+    document.body.appendChild(modal);
+    modal.querySelector('#lavka-json-close-btn').onclick=()=>{modal.style.display='none';};
+    modal.querySelector('#lavka-json-copy-btn').onclick=async()=>{
+      const ta=modal.querySelector('#lavka-json-export-area');
+      try{await navigator.clipboard.writeText(ta.value);}
+      catch{ta.focus();ta.select();document.execCommand('copy');}
+      toast('JSON скопирован');
+      modal.style.display='none';
+    };
+  }
+  modal.querySelector('#lavka-json-export-area').value=jsonText;
+  modal.style.display='flex';
+}
 document.getElementById('exportBtn').onclick=()=>{
-  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='work-money-backup.json';a.click();URL.revokeObjectURL(a.href);
+  const payload=JSON.stringify(db,null,2);
+  exportBackupJson('work-money-backup.json',payload);
 };
 document.getElementById('importBtn').onclick=()=>document.getElementById('importFile').click();
 document.getElementById('importFile').onchange=async e=>{
