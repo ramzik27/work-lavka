@@ -1569,8 +1569,24 @@ html[data-role="guest"] #guestCalcPanel{
 
     <div class="panel" id="guestCalcPanel">
       <h2>
-        <span>Калькулятор примерного дохода</span>
-        <span class="chart-hint visible">ползунки</span>
+        <span style="display:inline-flex;align-items:center;gap:8px">
+          <span class="extra-bonus-icon" style="width:28px;height:28px;border-radius:9px;background:var(--blue-soft);color:var(--blue-dark);box-shadow:none" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="2" width="16" height="20" rx="2"/>
+              <line x1="8" y1="6" x2="16" y2="6"/>
+              <line x1="8" y1="10" x2="10" y2="10"/>
+              <line x1="12" y1="10" x2="14" y2="10"/>
+              <line x1="16" y1="10" x2="16" y2="10"/>
+              <line x1="8" y1="14" x2="10" y2="14"/>
+              <line x1="12" y1="14" x2="14" y2="14"/>
+              <line x1="16" y1="14" x2="16" y2="14"/>
+              <line x1="8" y1="18" x2="10" y2="18"/>
+              <line x1="12" y1="18" x2="16" y2="18"/>
+            </svg>
+          </span>
+          <span>Калькулятор дохода</span>
+        </span>
+
       </h2>
 
       <div class="calc-sliders-list">
@@ -1588,8 +1604,8 @@ html[data-role="guest"] #guestCalcPanel{
             <label class="slider-row-label" for="calcHoursInput">Количество часов в день</label>
             <span class="slider-row-value" id="calcHoursVal">10 ч</span>
           </div>
-          <input class="lavka-range" id="calcHoursInput" type="range" min="1" max="16" step="0.5" value="10">
-          <div class="slider-bounds"><span>1 ч</span><span>8 ч</span><span>16 ч</span></div>
+          <input class="lavka-range" id="calcHoursInput" type="range" min="4" max="14" step="1" value="10">
+          <div class="slider-bounds"><span>4 ч</span><span>9 ч</span><span>14 ч</span></div>
         </div>
       </div>
 
