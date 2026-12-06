@@ -182,15 +182,8 @@ button{cursor:pointer}
 .hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
 .delta{color:var(--blue-dark);font-weight:750;font-size:13px;background:var(--blue-soft);padding:7px 11px;border-radius:12px;white-space:nowrap}
 
-.cta-row{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-  margin:14px 0;
-}
-.cta-row.single-cta{
-  grid-template-columns:1fr;
-}
+
+
 .main-cta{
   width:100%;
   background:var(--blue);
@@ -1270,6 +1263,87 @@ html[data-real="admin"] .real-admin-only{display:block}
 .acct-card{margin-bottom:14px;padding:14px;border-radius:16px;background:rgba(0,168,255,.10);font-size:14px;line-height:1.5}
 .acct-card b{font-weight:800}
 .acct-role{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:800;background:#00a8ff;color:#fff}
+
+.cta-row{
+  display:grid;
+  grid-template-columns:1fr 1fr auto;
+  gap:10px;
+  margin:14px 0;
+  align-items:stretch;
+}
+.cta-row.single-cta{
+  grid-template-columns:1fr auto;
+}
+.dice-cta{
+  width:50px;
+  min-width:50px;
+  padding:0;
+  background:var(--panel);
+  color:var(--text);
+  border:1px solid var(--line);
+  border-radius:14px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 4px 14px rgba(17,19,21,.04);
+  transition:transform .14s ease, background .15s ease, border-color .15s ease, color .15s ease;
+}
+.dice-cta:active{
+  transform:scale(.94) rotate(-8deg);
+  background:var(--blue-soft);
+  border-color:var(--blue);
+  color:var(--blue-dark);
+}
+html.guest-mode #shiftListPanel,
+html[data-role="local"] #shiftListPanel,
+html[data-role="guest"] #shiftListPanel{
+  display:none !important;
+}
+#guestCalcPanel{
+  display:none;
+  margin-top:14px;
+}
+html.guest-mode #guestCalcPanel,
+html[data-role="local"] #guestCalcPanel,
+html[data-role="guest"] #guestCalcPanel{
+  display:block;
+}
+.calc-hero-box{
+  background:linear-gradient(135deg,var(--card-grad-start) 0%,var(--card-grad-mid) 62%,var(--card-grad-end) 100%);
+  border:1px solid var(--hero-border);
+  border-radius:18px;
+  padding:14px 16px;
+  margin-top:14px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.calc-hero-val{
+  font-size:28px;
+  font-weight:900;
+  letter-spacing:-.8px;
+  color:var(--text);
+  line-height:1.1;
+}
+.calc-hero-sub{
+  font-size:12.5px;
+  color:var(--muted);
+  margin-top:3px;
+}
+.calc-grid-3{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin-top:12px;
+}
+@media(max-width:640px){
+  .calc-grid-3{
+    grid-template-columns:1fr;
+  }
+}
+
 </style>
 <script>document.documentElement.dataset.role=/tgWebAppData=/.test(location.hash)?'pending':'local';</script>
 <script async src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -1341,10 +1415,18 @@ html[data-real="admin"] .real-admin-only{display:block}
   <div class="cta-row">
     <button class="main-cta" id="openAddModalBtn" type="button">＋ Добавить запись</button>
     <button class="edit-cta" id="openEditModalBtn" type="button">✎ Изменить</button>
+    <button class="dice-cta" id="homeRegenDemoBtn" type="button" aria-label="Сгенерировать случайные данные" title="Случайные данные">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="4"/>
+        <circle cx="8" cy="8" r="1.2" fill="currentColor" stroke="none"/>
+        <circle cx="16" cy="8" r="1.2" fill="currentColor" stroke="none"/>
+        <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+        <circle cx="8" cy="16" r="1.2" fill="currentColor" stroke="none"/>
+        <circle cx="16" cy="16" r="1.2" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
   </div>
   <button class="secondary" id="shareBtn" type="button" style="width:100%;margin-top:10px;font-weight:750">Поделиться итогом</button>
-  <button class="secondary guest-only demo-active-btn" id="homeRegenDemoBtn" type="button" style="width:100%;margin-top:8px;font-weight:750;color:var(--blue-dark);border-color:var(--hero-border);background:var(--blue-soft)">🎲 Перегенерировать демо-данные</button>
-
   <div class="grid">
     <div class="stat">
       <div class="eyebrow">Заказы</div>
@@ -1402,12 +1484,63 @@ html[data-real="admin"] .real-admin-only{display:block}
       </div>
     </div>
 
-    <div class="panel" style="margin-top:14px">
+    <div class="panel" id="shiftListPanel" style="margin-top:14px">
       <h2>
         <span id="listTitle">Записи за неделю</span>
         <button class="secondary" type="button" id="openAddModalSmall" style="padding:7px 12px;min-height:34px;font-size:13px">＋ Добавить</button>
       </h2>
       <div id="shiftList"></div>
+    </div>
+
+    <div class="panel" id="guestCalcPanel">
+      <h2>
+        <span>Калькулятор примерного дохода</span>
+        <span class="chart-hint visible">расчёт</span>
+      </h2>
+      <div class="formgrid">
+        <div class="field">
+          <label for="calcDaysInput">Количество дней</label>
+          <input id="calcDaysInput" type="number" inputmode="numeric" min="1" max="31" step="1" value="5">
+        </div>
+        <div class="field">
+          <label for="calcHoursInput">Часов в день</label>
+          <input id="calcHoursInput" type="number" inputmode="decimal" min="1" max="24" step="0.5" value="9">
+        </div>
+        <div class="field">
+          <label for="calcHourRateInput">Ставка слота, ₽/ч</label>
+          <input id="calcHourRateInput" type="number" inputmode="decimal" min="0" step="1" value="190">
+        </div>
+        <div class="field">
+          <label for="calcOrdersPerHourInput">Заказов в час</label>
+          <input id="calcOrdersPerHourInput" type="number" inputmode="decimal" min="0" step="0.1" value="3">
+        </div>
+        <div class="field full">
+          <label for="calcOrderRateInput">Цена за 1 заказ, ₽</label>
+          <input id="calcOrderRateInput" type="number" inputmode="decimal" min="0" step="1" value="100">
+        </div>
+      </div>
+      <div class="calc-hero-box">
+        <div>
+          <div class="eyebrow">Примерный доход</div>
+          <div class="calc-hero-val" id="calcTotalIncome">0 ₽</div>
+          <div class="calc-hero-sub" id="calcBreakdownSub">0 ч всего · 0 заказов</div>
+        </div>
+        <div class="delta" id="calcPerDayBadge">0 ₽ / день</div>
+      </div>
+      <div class="calc-grid-3">
+        <div class="day-stat-card">
+          <div class="day-stat-label">За слоты</div>
+          <div class="day-stat-val" id="calcSlotsSum">0 ₽</div>
+        </div>
+        <div class="day-stat-card">
+          <div class="day-stat-label">За заказы</div>
+          <div class="day-stat-val" id="calcOrdersSum">0 ₽</div>
+        </div>
+        <div class="day-stat-card">
+          <div class="day-stat-label">Всего часов</div>
+          <div class="day-stat-val" id="calcHoursSum">0 ч</div>
+        </div>
+      </div>
     </div>
 
     <section class="money-card" id="moneyRef" hidden aria-labelledby="moneyRefTitle">
@@ -3605,15 +3738,54 @@ function applyHomeDemoBtnVisibility(){
   const btn = document.getElementById('homeRegenDemoBtn');
   if(btn){
     btn.classList.toggle('demo-active-btn', enabled);
-    btn.style.display = enabled ? 'block' : 'none';
+    btn.style.display = 'inline-flex';
   }
+  const role = getCurrentRole();
+  const isGuest = (role === 'local' || role === 'guest');
+  document.documentElement.classList.toggle('guest-mode', isGuest);
   const toggle = document.getElementById('homeDemoBtnToggle');
   const card = document.getElementById('homeDemoBtnAdminCard');
   const sub = document.getElementById('homeDemoBtnAdminSub');
   if(toggle) toggle.checked = enabled;
   if(card) card.classList.toggle('active', enabled);
   if(sub) sub.textContent = enabled ? 'Включён · демо-данные и кнопка активны' : 'Выключен · скрыта кнопка перегенерации';
+  recalcGuestIncome();
 }
+
+function recalcGuestIncome(){
+  const daysEl = document.getElementById('calcDaysInput');
+  const hoursEl = document.getElementById('calcHoursInput');
+  const hRateEl = document.getElementById('calcHourRateInput');
+  const oRateEl = document.getElementById('calcOrderRateInput');
+  const oPhEl = document.getElementById('calcOrdersPerHourInput');
+  if(!daysEl || !hoursEl || !hRateEl || !oRateEl || !oPhEl) return;
+
+  const days = Math.max(0, Number(daysEl.value) || 0);
+  const hoursPerDay = Math.max(0, Number(hoursEl.value) || 0);
+  const hourRate = Math.max(0, Number(hRateEl.value) || 0);
+  const orderRate = Math.max(0, Number(oRateEl.value) || 0);
+  const ordersPerHour = Math.max(0, Number(oPhEl.value) || 0);
+
+  const totalHours = days * hoursPerDay;
+  const totalOrders = totalHours * ordersPerHour;
+  const slotsPay = totalHours * hourRate;
+  const ordersPay = totalOrders * orderRate;
+  const totalIncome = slotsPay + ordersPay;
+  const perDay = days > 0 ? totalIncome / days : 0;
+
+  document.getElementById('calcTotalIncome').textContent = money(totalIncome);
+  document.getElementById('calcBreakdownSub').textContent = `${fmt(totalHours)} ч всего · ${ordersText(totalOrders)}`;
+  document.getElementById('calcPerDayBadge').textContent = `${money(perDay)} / день`;
+  document.getElementById('calcSlotsSum').textContent = money(slotsPay);
+  document.getElementById('calcOrdersSum').textContent = money(ordersPay);
+  document.getElementById('calcHoursSum').textContent = `${fmt(totalHours)} ч`;
+}
+
+['calcDaysInput','calcHoursInput','calcHourRateInput','calcOrderRateInput','calcOrdersPerHourInput'].forEach(id=>{
+  const el = document.getElementById(id);
+  if(el) el.addEventListener('input', recalcGuestIncome);
+});
+recalcGuestIncome();
 
 function setHomeDemoBtnEnabled(enabled, syncCloud = false){
   const flag = Boolean(enabled);
