@@ -1260,7 +1260,7 @@ html.dark-theme .secondary:active{
   transform:scale(.96);
 }
 html:not([data-role="admin"]) .admin-only{display:none!important}
-html:not([data-role="local"]):not([data-role="guest"]) .guest-only{display:none!important}
+html:not([data-role="local"]):not([data-role="guest"]) .guest-only:not(.demo-active-btn){display:none!important}
 html[data-role="local"] .tg-only,html[data-role="pending"] .tg-only{display:none!important}
 .real-admin-only{display:none}
 html[data-real="admin"] .real-admin-only{display:block}
@@ -1343,7 +1343,7 @@ html[data-real="admin"] .real-admin-only{display:block}
     <button class="edit-cta" id="openEditModalBtn" type="button">✎ Изменить</button>
   </div>
   <button class="secondary" id="shareBtn" type="button" style="width:100%;margin-top:10px;font-weight:750">Поделиться итогом</button>
-  <button class="secondary guest-only" id="homeRegenDemoBtn" type="button" style="width:100%;margin-top:8px;font-weight:750;color:var(--blue-dark);border-color:var(--hero-border);background:var(--blue-soft)">🎲 Перегенерировать демо-данные</button>
+  <button class="secondary guest-only demo-active-btn" id="homeRegenDemoBtn" type="button" style="width:100%;margin-top:8px;font-weight:750;color:var(--blue-dark);border-color:var(--hero-border);background:var(--blue-soft)">🎲 Перегенерировать демо-данные</button>
 
   <div class="grid">
     <div class="stat">
@@ -1590,13 +1590,12 @@ html[data-real="admin"] .real-admin-only{display:block}
         <span class="ios-slider"></span>
       </label>
     </div>
-    <div class="admin-only">
     <div class="eyebrow" style="margin-bottom:10px">Демо-режим на главной (для неавторизованных)</div>
     <div class="extra-bonus-card" id="homeDemoBtnAdminCard" style="margin-bottom:14px">
       <div class="extra-bonus-left">
         <div>
           <div class="extra-bonus-title">Кнопка «Перегенерировать демо-данные»</div>
-          <div class="extra-bonus-sub" id="homeDemoBtnAdminSub">Показывать гостям на главном экране</div>
+          <div class="extra-bonus-sub" id="homeDemoBtnAdminSub">Демо-данные и кнопка на главном экране для любой роли</div>
         </div>
       </div>
       <label class="ios-switch" aria-label="Включить или выключить кнопку перегенерации демо-данных на главной">
@@ -1925,7 +1924,20 @@ function getCurrentRole(){
   return document.documentElement.dataset.role || 'local';
 }
 
+function isDemoModeEnabled(){
+  try{
+    const saved = localStorage.getItem('wm_home_demo_btn_enabled');
+    if(saved === '0') return false;
+    if(saved === '1') return true;
+  }catch{}
+  if(Cloud && Cloud.refCfg && typeof Cloud.refCfg.showHomeDemoBtn === 'boolean'){
+    return Cloud.refCfg.showHomeDemoBtn;
+  }
+  return true;
+}
+
 function isDemoGuestRole(){
+  if(isDemoModeEnabled()) return true;
   const r = getCurrentRole();
   return r === 'local' || r === 'guest';
 }
@@ -2083,7 +2095,7 @@ db.shifts=mergeSameDayShifts(db.shifts);
 function save(){
   db.updatedAt = Date.now();
   const snapshot = JSON.parse(JSON.stringify(db));
-  if(isDemoGuestRole()){
+  if(isDemoModeEnabled() || isDemoGuestRole()){
     try { localStorage.setItem('wm_pro_demo_db', JSON.stringify(snapshot)); } catch {}
     try { sessionStorage.setItem('wm_pro_demo_db', JSON.stringify(snapshot)); } catch {}
     lastSavedAt = new Date();
@@ -2764,10 +2776,14 @@ async function fetchRealServerOrSeedBackup(){
 
 function regenerateDemoDataNow(){
   const fresh = makeRandomDemoBackup();
+  const prevWeekConfigs = (db && db.weekConfigs) ? db.weekConfigs : {};
   db = {
     updatedAt: Date.now(),
     shifts: mergeSameDayShifts(fresh.shifts || []),
-    weekConfigs: JSON.parse(JSON.stringify(fresh.weekConfigs || {}))
+    weekConfigs: {
+      ...JSON.parse(JSON.stringify(prevWeekConfigs)),
+      ...JSON.parse(JSON.stringify(fresh.weekConfigs || {}))
+    }
   };
   try {
     localStorage.setItem('wm_pro_demo_db', JSON.stringify(db));
@@ -3345,6 +3361,10 @@ updateDbStatusUI();
 requestPersistentStorage();
 
 (async function hydrateFromIndexedDB(){
+  if (isDemoModeEnabled()) {
+    updateDbStatusUI();
+    return;
+  }
   const idbData = await readFromIDB();
   if (idbData && Array.isArray(idbData.shifts)) {
     const lsTime = Number(db.updatedAt) || 0;
@@ -3504,6 +3524,7 @@ async function cloudPush(){
   if(Cloud.dirty && Cloud.token){ clearTimeout(Cloud.timer); Cloud.timer=setTimeout(cloudPush,5000); }
 }
 async function cloudPull(){
+  if(isDemoModeEnabled()) return;
   if(!Cloud.token || Cloud.dirty || Cloud.pushing) return;
   const r=await cloudApi('GET','/api/data').catch(()=>null);
   if(!r||!r.ok) return;
@@ -3517,32 +3538,84 @@ async function cloudPull(){
 }
 const HOME_DEMO_BTN_LS = 'wm_home_demo_btn_enabled';
 function getHomeDemoBtnEnabled(){
-  if(Cloud.refCfg && typeof Cloud.refCfg.showHomeDemoBtn === 'boolean'){
-    return Cloud.refCfg.showHomeDemoBtn;
-  }
   try{
     const saved = localStorage.getItem(HOME_DEMO_BTN_LS);
     if(saved === '0') return false;
     if(saved === '1') return true;
   }catch{}
+  if(Cloud.refCfg && typeof Cloud.refCfg.showHomeDemoBtn === 'boolean'){
+    return Cloud.refCfg.showHomeDemoBtn;
+  }
   return true;
+}
+
+function loadDemoDatabaseIntoState(){
+  let demoDb = null;
+  try{
+    demoDb = JSON.parse(localStorage.getItem('wm_pro_demo_db') || sessionStorage.getItem('wm_pro_demo_db') || 'null');
+  }catch{}
+  if(!demoDb || !Array.isArray(demoDb.shifts) || !demoDb.shifts.length){
+    demoDb = makeRandomDemoBackup();
+    try{ localStorage.setItem('wm_pro_demo_db', JSON.stringify(demoDb)); }catch{}
+    try{ sessionStorage.setItem('wm_pro_demo_db', JSON.stringify(demoDb)); }catch{}
+  }
+  db = {
+    updatedAt: Number(demoDb.updatedAt) || Date.now(),
+    shifts: mergeSameDayShifts(demoDb.shifts || []),
+    weekConfigs: JSON.parse(JSON.stringify(demoDb.weekConfigs || {}))
+  };
+  cursorDate = getLiveTodayDate();
+  if(typeof render === 'function') render();
+  if(typeof updateDbStatusUI === 'function') updateDbStatusUI();
+}
+
+function restoreNonDemoDatabaseForRole(){
+  const r = getCurrentRole();
+  let nextDb = null;
+  if(r !== 'local' && r !== 'guest' && r !== 'admin'){
+    try{ nextDb = JSON.parse(localStorage.getItem('wm_pro_user_db') || 'null'); }catch{}
+    if(!nextDb || !Array.isArray(nextDb.shifts)) nextDb = makeEmptyUserBackup();
+  }else{
+    try{ nextDb = JSON.parse(localStorage.getItem('wm_pro_db') || 'null'); }catch{}
+    if(!nextDb || !Array.isArray(nextDb.shifts)){
+      nextDb = {
+        updatedAt: Date.now(),
+        shifts: mergeSameDayShifts(JSON.parse(JSON.stringify(BACKUP_SEED.shifts))),
+        weekConfigs: JSON.parse(JSON.stringify(BACKUP_SEED.weekConfigs))
+      };
+    }
+  }
+  db = {
+    updatedAt: Number(nextDb.updatedAt) || Date.now(),
+    shifts: mergeSameDayShifts(nextDb.shifts || []),
+    weekConfigs: JSON.parse(JSON.stringify(nextDb.weekConfigs || {}))
+  };
+  try{
+    const k = (r !== 'local' && r !== 'guest' && r !== 'admin') ? 'wm_pro_user_db' : 'wm_pro_db';
+    localStorage.setItem(k, JSON.stringify(db));
+  }catch{}
+  cursorDate = getLiveTodayDate();
+  if(typeof render === 'function') render();
+  if(typeof updateDbStatusUI === 'function') updateDbStatusUI();
+  if(Cloud.token && r !== 'local' && typeof cloudPull === 'function') cloudPull();
 }
 
 function applyHomeDemoBtnVisibility(){
   const enabled = getHomeDemoBtnEnabled();
   const btn = document.getElementById('homeRegenDemoBtn');
   if(btn){
-    btn.style.display = enabled ? '' : 'none';
+    btn.classList.toggle('demo-active-btn', enabled);
+    btn.style.display = enabled ? 'block' : 'none';
   }
   const toggle = document.getElementById('homeDemoBtnToggle');
   const card = document.getElementById('homeDemoBtnAdminCard');
   const sub = document.getElementById('homeDemoBtnAdminSub');
   if(toggle) toggle.checked = enabled;
   if(card) card.classList.toggle('active', enabled);
-  if(sub) sub.textContent = enabled ? 'Включена · видна неавторизованным' : 'Выключена · скрыта на сайте';
+  if(sub) sub.textContent = enabled ? 'Включён · демо-данные и кнопка активны' : 'Выключен · скрыта кнопка перегенерации';
 }
 
-function setHomeDemoBtnEnabled(enabled, syncCloud = true){
+function setHomeDemoBtnEnabled(enabled, syncCloud = false){
   const flag = Boolean(enabled);
   try{ localStorage.setItem(HOME_DEMO_BTN_LS, flag ? '1' : '0'); }catch{}
   const baseRef = getRefCfg();
@@ -3555,6 +3628,11 @@ function setHomeDemoBtnEnabled(enabled, syncCloud = true){
     try{ localStorage.setItem(REF_KEY, JSON.stringify(nextRef)); }catch{}
   }
   applyHomeDemoBtnVisibility();
+  if(flag){
+    loadDemoDatabaseIntoState();
+  }else{
+    restoreNonDemoDatabaseForRole();
+  }
 }
 
 let refPushTimer=null;
@@ -3593,7 +3671,11 @@ async function syncPublicSiteConfig(){
       Cloud.refCfg = flag === undefined ? remoteRef : { ...remoteRef, showHomeDemoBtn: flag };
       try{ localStorage.setItem('wm_ref_cfg_cloud', JSON.stringify(Cloud.refCfg)); }catch{}
       if(typeof flag === 'boolean'){
-        try{ localStorage.setItem(HOME_DEMO_BTN_LS, flag ? '1' : '0'); }catch{}
+        try{
+          if(localStorage.getItem(HOME_DEMO_BTN_LS) === null){
+            localStorage.setItem(HOME_DEMO_BTN_LS, flag ? '1' : '0');
+          }
+        }catch{}
       }
       renderMoney();
       fillRefInputs();
@@ -3646,10 +3728,13 @@ async function cloudInit(){
       if(!srv){ Cloud.base=0; if(!dbIsEmpty(db) && !db.wipedServerBackup){ Cloud.dirty=true; await cloudPush(); } else cloudStatus('сохранено в облаке'); }
       else{
         Cloud.base=srv.updatedAt;
-        if(dbIsEmpty(db)) db={updatedAt:srv.updatedAt,shifts:mergeSameDayShifts(srv.shifts),weekConfigs:srv.weekConfigs||{}};
-        else{ const before=JSON.stringify(srv.shifts); db=mergeDb(srv,db); if(JSON.stringify(db.shifts)!==before){ Cloud.dirty=true; } }
-        try{localStorage.setItem('wm_pro_db',JSON.stringify(db));}catch{}
-        render(); if(Cloud.dirty) await cloudPush(); else cloudStatus('сохранено в облаке');
+        if(!isDemoModeEnabled()){
+          if(dbIsEmpty(db)) db={updatedAt:srv.updatedAt,shifts:mergeSameDayShifts(srv.shifts),weekConfigs:srv.weekConfigs||{}};
+          else{ const before=JSON.stringify(srv.shifts); db=mergeDb(srv,db); if(JSON.stringify(db.shifts)!==before){ Cloud.dirty=true; } }
+          try{localStorage.setItem('wm_pro_db',JSON.stringify(db));}catch{}
+          render();
+        }
+        if(Cloud.dirty) await cloudPush(); else cloudStatus('сохранено в облаке');
       }
     } else cloudStatus(r.status===500?'сервер не настроен':'нет связи с облаком');
     const c=await cloudApi('GET','/api/config');
@@ -3738,7 +3823,7 @@ function fillRefInputs(){
     demoBtnToggle.checked = getHomeDemoBtnEnabled();
     demoBtnToggle.addEventListener('change', ()=>{
       const on = Boolean(demoBtnToggle.checked);
-      setHomeDemoBtnEnabled(on, true);
+      setHomeDemoBtnEnabled(on, false);
       toast(on ? 'Кнопка демо-данных включена на главной' : 'Кнопка демо-данных скрыта на главной');
     });
   }
