@@ -1310,6 +1310,9 @@ html[data-real="admin"] .real-admin-only{display:block}
   box-shadow:0 4px 14px rgba(17,19,21,.04);
   transition:transform .14s ease, background .15s ease, border-color .15s ease, color .15s ease;
 }
+.dice-cta.demo-hidden{
+  display:none !important;
+}
 .dice-cta:active{
   transform:scale(.94) rotate(-8deg);
   background:var(--blue-soft);
@@ -2197,9 +2200,7 @@ function isDemoModeEnabled(){
 }
 
 function isDemoGuestRole(){
-  if(isDemoModeEnabled()) return true;
-  const r = getCurrentRole();
-  return r === 'local' || r === 'guest';
+  return isDemoModeEnabled();
 }
 
 function isAuthenticatedUserRole(){
@@ -3874,9 +3875,24 @@ function restoreNonDemoDatabaseForRole(){
 function applyHomeDemoBtnVisibility(){
   const enabled = getHomeDemoBtnEnabled();
   const btn = document.getElementById('homeRegenDemoBtn');
+  const ctaRow = document.querySelector('.cta-row');
   if(btn){
     btn.classList.toggle('demo-active-btn', enabled);
-    btn.style.display = 'inline-flex';
+    btn.classList.toggle('demo-hidden', !enabled);
+    btn.style.display = enabled ? 'inline-flex' : 'none';
+  }
+  if(ctaRow){
+    const editBtn = document.getElementById('openEditModalBtn');
+    const editVisible = editBtn && getComputedStyle(editBtn).display !== 'none';
+    if(!enabled && !editVisible){
+      ctaRow.style.gridTemplateColumns = '1fr';
+    }else if(!enabled && editVisible){
+      ctaRow.style.gridTemplateColumns = '1fr 1fr';
+    }else if(editVisible){
+      ctaRow.style.gridTemplateColumns = '1fr 1fr auto';
+    }else{
+      ctaRow.style.gridTemplateColumns = '1fr auto';
+    }
   }
   const role = getCurrentRole();
   const isGuest = (role === 'local' || role === 'guest');
@@ -3886,7 +3902,8 @@ function applyHomeDemoBtnVisibility(){
   const sub = document.getElementById('homeDemoBtnAdminSub');
   if(toggle) toggle.checked = enabled;
   if(card) card.classList.toggle('active', enabled);
-  if(sub) sub.textContent = enabled ? 'Включён · демо-данные и кнопка активны' : 'Выключен · скрыта кнопка перегенерации';
+  if(sub) sub.textContent = enabled ? 'Включён · скрыта кнопка перегенерации' : 'Выключен · скрыта кнопка перегенерации';
+  if(sub) sub.textContent = enabled ? 'Включён · кнопка перегенерации видна' : 'Выключен · скрыта кнопка перегенерации';
   recalcGuestIncome();
 }
 
@@ -3959,6 +3976,9 @@ recalcGuestIncome();
 function setHomeDemoBtnEnabled(enabled, syncCloud = false){
   const flag = Boolean(enabled);
   try{ localStorage.setItem(HOME_DEMO_BTN_LS, flag ? '1' : '0'); }catch{}
+  if(!flag){
+    try{ sessionStorage.removeItem('wm_pro_demo_db'); }catch{}
+  }
   const baseRef = getRefCfg();
   const nextRef = { ...baseRef, showHomeDemoBtn: flag };
   if(Cloud.role === 'admin'){
@@ -4164,7 +4184,7 @@ function fillRefInputs(){
     demoBtnToggle.checked = getHomeDemoBtnEnabled();
     demoBtnToggle.addEventListener('change', ()=>{
       const on = Boolean(demoBtnToggle.checked);
-      setHomeDemoBtnEnabled(on, false);
+      setHomeDemoBtnEnabled(on, true);
       toast(on ? 'Кнопка демо-данных включена на главной' : 'Кнопка демо-данных скрыта на главной');
     });
   }
