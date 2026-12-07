@@ -1803,7 +1803,6 @@ html[data-role="guest"] #guestCalcPanel{
     <div class="notice" style="margin-top:0;margin-bottom:14px">
       Локальный кэш будет удалён, а состояние восстановится из бэкапа, загруженного на сервер (ручной импорт при этом не считается серверным бэкапом).
     </div>
-    <button class="secondary" type="button" id="regenDemoDataBtn" style="width:100%;margin-bottom:10px;font-weight:750;color:var(--blue-dark);border-color:var(--hero-border);background:var(--blue-soft)">🎲 Перегенерировать демо-данные</button>
     <div class="formactions" style="margin-top:0">
       <button class="secondary" type="button" data-close="resetCacheModal">Отмена</button>
       <button class="primary" type="button" id="confirmResetCacheBtn" style="background:var(--red);box-shadow:0 6px 18px rgba(229,72,77,.24)">Да, сбросить кэш</button>
@@ -1950,7 +1949,6 @@ html[data-role="guest"] #guestCalcPanel{
       <button class="secondary" type="button" id="importBtn" style="flex:1">Импорт JSON</button>
       <input type="file" id="importFile" accept="application/json" hidden>
     </div>
-    <button class="secondary" type="button" id="settingsRegenDemoBtn" style="width:100%;margin-top:10px;font-weight:750;color:var(--blue-dark);border-color:var(--hero-border);background:var(--blue-soft)">🎲 Перегенерировать демо-данные</button>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
       <button class="secondary" type="button" id="resetCacheBtn" style="width:100%;font-weight:750">Сброс до бэкапа</button>
       <button class="secondary danger" type="button" id="wipeAllBtn" style="width:100%;font-weight:750;border-color:rgba(229,72,77,.35)">Полное обнуление</button>
@@ -2165,8 +2163,8 @@ window.addEventListener('online', updateDbStatusUI);
 window.addEventListener('offline', updateDbStatusUI);
 
 const BACKUP_SEED = {
-  shifts: [{"id": "s_2026-11-01_1795112394580", "date": "2026-11-01", "rate": 160, "orderRate": 90, "extraBonus20": false, "slots": 1080, "orderPay": 2630, "tips": 62, "bonus": 370}, {"id": "s_2026-11-02_1795112792371", "date": "2026-11-02", "rate": 160, "orderRate": 78, "extraBonus20": false, "slots": 1201, "orderPay": 2458, "tips": 0, "bonus": 0}, {"id": "s_2026-11-03_1795112813727", "date": "2026-11-03", "rate": 160, "orderRate": 78, "extraBonus20": false, "slots": 1334, "orderPay": 2184, "tips": 200, "bonus": 0}, {"id": "s_2026-11-04_1795112860127", "date": "2026-11-04", "rate": 160, "orderRate": 78, "extraBonus20": false, "slots": 1809, "orderPay": 3822, "tips": 429, "bonus": 0}, {"id": "s_2026-11-05_1795112881188", "date": "2026-11-05", "rate": 160, "orderRate": 78, "extraBonus20": false, "slots": 1571, "orderPay": 2438, "tips": 94, "bonus": 0}, {"id": "s_2026-11-06_1795112898460", "date": "2026-11-06", "rate": 160, "orderRate": 78, "extraBonus20": false, "slots": 1305, "orderPay": 1638, "tips": 22, "bonus": 0}, {"id": "s_2026-11-07_1795112911621", "date": "2026-11-07", "rate": 160, "orderRate": 78, "extraBonus20": false, "slots": 1892, "orderPay": 2418, "tips": 332, "bonus": 0}, {"id": "s_2026-11-08_1795113220280", "date": "2026-11-08", "rate": 160, "orderRate": 78, "extraBonus20": false, "slots": 1468, "orderPay": 2418, "tips": 198, "bonus": 0}, {"id": "seed0", "date": "2026-11-10", "rate": 160, "orderRate": 107, "extraBonus20": false, "slots": 656, "orderPay": 1070, "tips": 111, "bonus": 0}, {"id": "seed1", "date": "2026-11-11", "rate": 160, "orderRate": 107, "extraBonus20": false, "slots": 1462, "orderPay": 3160, "tips": 0, "bonus": 1670}, {"id": "seed2", "date": "2026-11-12", "rate": 160, "orderRate": 107, "extraBonus20": false, "slots": 2139, "orderPay": 3463, "tips": 275, "bonus": 1660}, {"id": "seed3", "date": "2026-11-14", "rate": 160, "orderRate": 107, "extraBonus20": false, "slots": 1523, "orderPay": 4213, "tips": 251, "bonus": 0}, {"id": "seed4", "date": "2026-11-15", "rate": 160, "orderRate": 107, "extraBonus20": false, "slots": 2200, "orderPay": 7075, "tips": 94, "bonus": 0}, {"id": "s_2026-11-16_1795113557194", "date": "2026-11-16", "rate": 190, "orderRate": 83, "extraBonus20": false, "slots": 406.6, "orderPay": 767, "tips": 0, "bonus": 1000}, {"id": "seed6", "date": "2026-11-17", "rate": 190, "orderRate": 83, "extraBonus20": false, "slots": 1658.7, "orderPay": 3420, "tips": 503, "bonus": 0}, {"id": "seed7", "date": "2026-11-18", "rate": 190, "orderRate": 83, "extraBonus20": false, "slots": 2040, "orderPay": 4625, "tips": 88, "bonus": 0}, {"id": "s_2026-11-19_1795127605062", "date": "2026-11-19", "rate": 190, "orderRate": 83, "extraBonus20": false, "slots": 2238, "orderPay": 4273, "tips": 497, "bonus": 1540}, {"id": "s_2026-11-21_1795322642327", "date": "2026-11-21", "rate": 190, "orderRate": 83, "extraBonus20": true, "slots": 2418, "orderPay": 6503, "tips": 268, "bonus": 2620}, {"id": "s_2026-11-22_1795415568374", "date": "2026-11-22", "rate": 190, "orderRate": 83, "extraBonus20": true, "slots": 2500, "orderPay": 8256, "tips": 664, "bonus": 2750}, {"id": "s_2026-11-23_1795473931028", "date": "2026-11-23", "rate": 160, "orderRate": 93, "extraBonus20": false, "slots": 1939, "orderPay": 3355, "tips": 161, "bonus": 0}, {"id": "s_2026-11-24_1795552852591", "date": "2026-11-24", "rate": 160, "orderRate": 93, "extraBonus20": false, "slots": 1680, "orderPay": 2571, "tips": 0, "bonus": 0}, {"id": "s_2026-11-25_1795724627553", "date": "2026-11-25", "rate": 160, "orderRate": 93, "extraBonus20": false, "slots": 1264, "orderPay": 1455, "tips": 0, "bonus": 0}, {"id": "s_2026-11-27_1795957354800", "date": "2026-11-27", "rate": 160, "orderRate": 93, "extraBonus20": false, "slots": 1731, "orderPay": 2312, "tips": 187, "bonus": 0}, {"id": "s_2026-11-28_1795944330024", "date": "2026-11-28", "rate": 160, "orderRate": 93, "extraBonus20": false, "slots": 1686, "orderPay": 3554, "tips": 213, "bonus": 2260}, {"id": "s_2026-11-29_1796023196587", "date": "2026-11-29", "rate": 160, "orderRate": 93, "extraBonus20": true, "slots": 2113, "orderPay": 5646, "tips": 422, "bonus": 0}, {"id": "s_2026-11-30_1796112472528", "date": "2026-11-30", "rate": 190, "orderRate": 133, "extraBonus20": false, "slots": 2255, "orderPay": 4921, "tips": 178, "bonus": 0}, {"id": "s_2026-12-01_1796165928095", "date": "2026-12-01", "rate": 190, "orderRate": 133, "extraBonus20": false, "slots": 1909, "orderPay": 4409, "tips": 150, "bonus": 350}, {"id": "s_2026-12-02_1796249622398", "date": "2026-12-02", "rate": 190, "orderRate": 133, "extraBonus20": false, "slots": 2348, "orderPay": 4316, "tips": 128, "bonus": 0}, {"id": "s_2026-12-03_1796403292506", "date": "2026-12-03", "rate": 190, "orderRate": 133, "extraBonus20": false, "slots": 0, "orderPay": 0, "tips": 41, "bonus": 0}, {"id": "s_2026-12-04_1796448039171", "date": "2026-12-04", "rate": 190, "orderRate": 133, "extraBonus20": false, "slots": 2333, "orderPay": 4316, "tips": 0, "bonus": 3700}, {"id": "s_2026-12-05_1796512240772", "date": "2026-12-05", "rate": 190, "orderRate": 133, "extraBonus20": false, "slots": 2614, "orderPay": 5626, "tips": 448, "bonus": 0}, {"id": "s_2026-12-06_1796512273802", "date": "2026-12-06", "rate": 190, "orderRate": 133, "extraBonus20": false, "slots": 2280, "orderPay": 2527, "tips": 0, "bonus": 6300}, {"id": "s_2026-12-07_1796556037365", "date": "2026-12-07", "rate": 190, "orderRate": 133, "extraBonus20": false, "slots": 1, "orderPay": 0, "tips": 0, "bonus": 0}],
-  weekConfigs: {"2026-11-16": {"orders": 256, "bonus": 6900, "hourRate": 190, "orderRate": 83}, "2026-11-09": {"orders": 90, "bonus": 6900, "hourRate": 160, "orderRate": 107}, "2026-10-26": {"orders": 90, "bonus": 3340, "hourRate": 160, "orderRate": 90}, "2026-11-02": {"orders": 256, "bonus": 0, "hourRate": 160, "orderRate": 78}, "2026-11-23": {"orders": 183, "bonus": 6090, "hourRate": 160, "orderRate": 93}, "2026-11-30": {"orders": 195, "bonus": 10000, "hourRate": 190, "orderRate": 133}, "2026-12-07": {"orders": 195, "bonus": 10000, "hourRate": 190, "orderRate": 133}}
+  shifts: [],
+  weekConfigs: {}
 };
 
 function getWeekConfig(k){
@@ -2218,20 +2216,28 @@ function getCurrentRole(){
   return document.documentElement.dataset.role || 'local';
 }
 
+function serverDemoFlag(){
+  if(Cloud && Cloud.refCfg && typeof Cloud.refCfg.showHomeDemoBtn === 'boolean') return Cloud.refCfg.showHomeDemoBtn;
+  try{
+    const c = JSON.parse(localStorage.getItem('wm_ref_cfg_cloud') || 'null');
+    if(c && typeof c.showHomeDemoBtn === 'boolean') return c.showHomeDemoBtn;
+  }catch{}
+  return null;
+}
 function isDemoModeEnabled(){
+  const sv = serverDemoFlag();
+  if(sv !== null) return sv;
   try{
     const saved = localStorage.getItem('wm_home_demo_btn_enabled');
     if(saved === '0') return false;
     if(saved === '1') return true;
   }catch{}
-  if(Cloud && Cloud.refCfg && typeof Cloud.refCfg.showHomeDemoBtn === 'boolean'){
-    return Cloud.refCfg.showHomeDemoBtn;
-  }
   return true;
 }
 
 function isDemoGuestRole(){
-  return isDemoModeEnabled();
+  const r = getCurrentRole();
+  return (r === 'local' || r === 'guest') && isDemoModeEnabled();
 }
 
 function isAuthenticatedUserRole(){
@@ -2388,30 +2394,31 @@ function save(){
   db.updatedAt = Date.now();
   const snapshot = JSON.parse(JSON.stringify(db));
   const rawJson = JSON.stringify(snapshot);
-  try { localStorage.setItem('wm_pro_db', rawJson); } catch {}
-  if(isDemoModeEnabled() || isDemoGuestRole()){
+  if(isDemoGuestRole()){
     try { localStorage.setItem('wm_pro_demo_db', rawJson); } catch {}
     try { sessionStorage.setItem('wm_pro_demo_db', rawJson); } catch {}
-  }
-  if(isAuthenticatedUserRole()){
-    try { localStorage.setItem('wm_pro_user_db', rawJson); } catch {}
-  }
-  if(typeof getAccountStorageKeys === 'function'){
-    try{
-      const acctKeys = getAccountStorageKeys();
-      if(acctKeys && acctKeys.dbKey) localStorage.setItem(acctKeys.dbKey, rawJson);
-      if(acctKeys && acctKeys.userDbKey && isAuthenticatedUserRole()) localStorage.setItem(acctKeys.userDbKey, rawJson);
-    }catch{}
+  }else{
+    try { localStorage.setItem('wm_pro_db', rawJson); } catch {}
+    if(isAuthenticatedUserRole()){
+      try { localStorage.setItem('wm_pro_user_db', rawJson); } catch {}
+    }
+    if(typeof getAccountStorageKeys === 'function'){
+      try{
+        const acctKeys = getAccountStorageKeys();
+        if(acctKeys && acctKeys.dbKey) localStorage.setItem(acctKeys.dbKey, rawJson);
+        if(acctKeys && acctKeys.userDbKey && isAuthenticatedUserRole()) localStorage.setItem(acctKeys.userDbKey, rawJson);
+      }catch{}
+    }
   }
   try{
-    if(typeof window.name === 'string'){
+    if(!isDemoGuestRole() && typeof window.name === 'string'){
       const wnObj = { _wm_db: snapshot };
       const wnStr = JSON.stringify(wnObj);
       if(wnStr.length < 1800000) window.name = wnStr;
     }
   }catch{}
   lastSavedAt = new Date();
-  writeToIDB(snapshot).then(() => updateDbStatusUI());
+  if(!isDemoGuestRole()) writeToIDB(snapshot).then(() => updateDbStatusUI());
   updateDbStatusUI();
   if(typeof cloudSchedulePush==='function') cloudSchedulePush();
 }
@@ -3106,8 +3113,6 @@ function regenerateDemoDataNow(){
 }
 
 document.getElementById('homeRegenDemoBtn')?.addEventListener('click', regenerateDemoDataNow);
-document.getElementById('regenDemoDataBtn')?.addEventListener('click', regenerateDemoDataNow);
-document.getElementById('settingsRegenDemoBtn')?.addEventListener('click', regenerateDemoDataNow);
 
 document.getElementById('confirmResetCacheBtn').addEventListener('click', async ()=>{
   const srv = await fetchRealServerOrSeedBackup();
@@ -3785,7 +3790,8 @@ function normalizeAccountDb(raw){
 async function getMyAccountBackupData(){
   const { dbKey, userDbKey } = getAccountStorageKeys();
   let localCandidate = null;
-  for(const key of [dbKey, userDbKey, 'wm_pro_db', 'wm_pro_user_db']){
+  const hasUid = !!(Cloud && Cloud.user && Cloud.user.id);
+  for(const key of (hasUid ? [dbKey, userDbKey] : [dbKey, userDbKey, 'wm_pro_db', 'wm_pro_user_db'])){
     try{
       const parsed = normalizeAccountDb(JSON.parse(localStorage.getItem(key) || 'null'));
       if(parsed && parsed.shifts.length){
@@ -3795,7 +3801,7 @@ async function getMyAccountBackupData(){
       }
     }catch{}
   }
-  if(typeof readFromIDB === 'function'){
+  if(!hasUid && typeof readFromIDB === 'function'){
     try{
       const idbParsed = normalizeAccountDb(await readFromIDB());
       if(idbParsed && idbParsed.shifts.length){
@@ -3806,7 +3812,7 @@ async function getMyAccountBackupData(){
     }catch{}
   }
   try{
-    if(typeof window.name === 'string' && window.name.startsWith('{"_wm_db":')){
+    if(!hasUid && typeof window.name === 'string' && window.name.startsWith('{"_wm_db":')){
       const wnParsed = normalizeAccountDb(JSON.parse(window.name)._wm_db);
       if(wnParsed && wnParsed.shifts.length){
         if(!localCandidate || wnParsed.updatedAt > localCandidate.updatedAt){
@@ -3914,12 +3920,12 @@ async function cloudFetchDb(){
 }
 function cloudSnapshot(){ return {updatedAt:db.updatedAt,shifts:db.shifts,weekConfigs:db.weekConfigs}; }
 function cloudSchedulePush(){
-  if(!Cloud.token || Cloud.role==='local') return;
+  if(!Cloud.token || Cloud.role==='local' || Cloud.role==='guest') return;
   Cloud.dirty=true; cloudStatus('есть несохранённые изменения');
   clearTimeout(Cloud.timer); Cloud.timer=setTimeout(cloudPush,1500);
 }
 async function cloudPush(){
-  if(!Cloud.token || Cloud.pushing || !Cloud.dirty) return;
+  if(!Cloud.token || Cloud.pushing || !Cloud.dirty || Cloud.role==='guest') return;
   if(navigator.onLine===false){ cloudStatus('нет сети, отправлю позже'); return; }
   Cloud.pushing=true; Cloud.dirty=false;
   try{
@@ -3951,15 +3957,7 @@ async function cloudPull(){
 }
 const HOME_DEMO_BTN_LS = 'wm_home_demo_btn_enabled';
 function getHomeDemoBtnEnabled(){
-  try{
-    const saved = localStorage.getItem(HOME_DEMO_BTN_LS);
-    if(saved === '0') return false;
-    if(saved === '1') return true;
-  }catch{}
-  if(Cloud.refCfg && typeof Cloud.refCfg.showHomeDemoBtn === 'boolean'){
-    return Cloud.refCfg.showHomeDemoBtn;
-  }
-  return true;
+  return isDemoModeEnabled();
 }
 
 function loadDemoDatabaseIntoState(){
@@ -4160,6 +4158,7 @@ async function loadAdminStats(){
 }
 async function syncPublicSiteConfig(){
   try{
+    const wasDemo = isDemoModeEnabled();
     const c = await cloudApi('GET', '/api/config');
     if(c && c.ok && c.data){
       const remoteRef = c.data.ref || {};
@@ -4168,15 +4167,12 @@ async function syncPublicSiteConfig(){
         : (typeof remoteRef.showHomeDemoBtn === 'boolean' ? remoteRef.showHomeDemoBtn : undefined);
       Cloud.refCfg = flag === undefined ? remoteRef : { ...remoteRef, showHomeDemoBtn: flag };
       try{ localStorage.setItem('wm_ref_cfg_cloud', JSON.stringify(Cloud.refCfg)); }catch{}
-      if(typeof flag === 'boolean'){
-        try{
-          if(localStorage.getItem(HOME_DEMO_BTN_LS) === null){
-            localStorage.setItem(HOME_DEMO_BTN_LS, flag ? '1' : '0');
-          }
-        }catch{}
-      }
       renderMoney();
       fillRefInputs();
+      const nowDemo = isDemoModeEnabled();
+      if(nowDemo !== wasDemo){
+        if(nowDemo) loadDemoDatabaseIntoState(); else restoreNonDemoDatabaseForRole();
+      }
       applyHomeDemoBtnVisibility();
     }
   }catch{}
@@ -4283,7 +4279,7 @@ const REF_KEY='wm_ref_cfg';
 const REF_FINE='Приложение неофициальное и не связано с Яндексом. Ссылка реферальная: условия бонуса — на странице регистрации.';
 function isSafeUrl(u){ try{ const x=new URL(u); return x.protocol==='https:'||x.protocol==='http:'; }catch{ return false; } }
 function getRefCfg(){
-  if(Cloud.role!=='local'){
+  if(true){
     let c=Cloud.refCfg;
     if(!c){ try{ c=JSON.parse(localStorage.getItem('wm_ref_cfg_cloud')||'null'); }catch{} }
     return {...REF_DEFAULTS,...(c||{})};
