@@ -22,6 +22,10 @@
   --blue:#00a8ff;
   --blue-dark:#0091e0;
   --blue-soft:#e5f6ff;
+  --blue-light:#38bdff;
+  --accent-rgb:0,168,255;
+  --on-accent:#ffffff;
+  --accent-ink:#0091e0;
   --green:#16a34a;
   --red:#e5484d;
   --input-bg:#f7f9fc;
@@ -51,6 +55,9 @@ html.dark-theme{
   --blue:#19b2ff;
   --blue-dark:#0095e0;
   --blue-soft:rgba(25,178,255,.16);
+  --blue-light:#5cc9ff;
+  --accent-rgb:25,178,255;
+  --accent-ink:#19b2ff;
   --green:#22c55e;
   --red:#f25c61;
   --input-bg:#11161d;
@@ -67,10 +74,47 @@ html.dark-theme{
   --day-border:#22435e;
   color-scheme:dark;
 }
+
+/* ===== Сервисы: темы ===== */
+html[data-service="eda"]{--blue:#FCE000;--blue-dark:#E3C800;--blue-light:#FFEC59;--accent-rgb:252,224,0;--on-accent:#1a1a1a;--accent-ink:#8a6f00;--blue-soft:#fff8c7;
+  --card-grad-mid:#fffdf0;--card-grad-end:#fff6bf;--hero-border:#f3e68a;--shift-grad-end:#fffef7;--shift-border:#efe6b8;--day-grad-mid:#fffbe0;--day-grad-end:#fff3b0;--day-border:#f0e38c}
+html[data-service="dostavka"]{--blue:#F4381B;--blue-dark:#D12E12;--blue-light:#FF6A4F;--accent-rgb:244,56,27;--on-accent:#ffffff;--accent-ink:#D12E12;--blue-soft:#ffe9e5;
+  --card-grad-mid:#fff7f5;--card-grad-end:#ffe3de;--hero-border:#f8c4bb;--shift-grad-end:#fffaf9;--shift-border:#f2d6d1;--day-grad-mid:#fff1ee;--day-grad-end:#ffddd6;--day-border:#f6c1b8}
+html[data-service="all"]{--blue:#2b3340;--blue-dark:#1b212b;--blue-light:#5b6575;--accent-rgb:43,51,64;--on-accent:#ffffff;--accent-ink:#2b3340;--blue-soft:#e9ecf1;
+  --card-grad-mid:#f6f7f9;--card-grad-end:#e8ebf0;--hero-border:#d5dae2;--shift-grad-end:#fafbfc;--shift-border:#e1e5eb;--day-grad-mid:#f3f4f7;--day-grad-end:#e4e8ee;--day-border:#d2d8e0}
+html.dark-theme[data-service="eda"]{--blue:#FCE000;--blue-dark:#E3C800;--blue-light:#FFEC59;--accent-rgb:252,224,0;--on-accent:#1a1a1a;--accent-ink:#FCE000;--blue-soft:rgba(252,224,0,.16);
+  --card-grad-mid:#1b1c16;--card-grad-end:#2a2810;--hero-border:#4a4412;--shift-border:#2e2f26;--day-grad-mid:#1d1e15;--day-grad-end:#2d2a0e;--day-border:#4a4412}
+html.dark-theme[data-service="dostavka"]{--blue:#F4381B;--blue-dark:#D12E12;--blue-light:#FF6A4F;--accent-rgb:244,56,27;--on-accent:#ffffff;--accent-ink:#ff6a50;--blue-soft:rgba(244,56,27,.18);
+  --card-grad-mid:#1d1717;--card-grad-end:#331611;--hero-border:#58261e;--shift-border:#32282a;--day-grad-mid:#1f1716;--day-grad-end:#38170f;--day-border:#58261e}
+html.dark-theme[data-service="all"]{--blue:#cfd6e2;--blue-dark:#aab3c2;--blue-light:#e6ebf3;--accent-rgb:207,214,226;--on-accent:#0d1015;--accent-ink:#cfd6e2;--blue-soft:rgba(207,214,226,.14);
+  --card-grad-mid:#171c25;--card-grad-end:#1c222d;--hero-border:#2e3745;--shift-border:#283141;--day-grad-mid:#171d28;--day-grad-end:#1d2431;--day-border:#2e3745}
+body{transition:background-color .3s ease}
+.svc-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.svc-tab{display:flex;align-items:center;justify-content:center;height:44px;border:0;border-radius:13px;background:transparent;color:var(--muted);padding:0;transition:background-color .25s ease,color .25s ease,box-shadow .25s ease,transform .2s ease}
+.svc-tab svg{width:22px;height:22px;display:block}
+.svc-tab:active{transform:scale(.96)}
+.svc-tab[aria-selected="true"]{background:var(--blue);color:var(--on-accent);box-shadow:0 3px 10px rgba(var(--accent-rgb),.28)}
+.svc-name{margin:0 2px 8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-ink)}
+html[data-service="eda"] .edit-cta:not(:disabled),html[data-service="dostavka"] .edit-cta:not(:disabled){background:#2b3340;box-shadow:0 4px 12px rgba(43,51,64,.22)}
+html.dark-theme[data-service="eda"] .edit-cta:not(:disabled),html.dark-theme[data-service="dostavka"] .edit-cta:not(:disabled){background:#2c3646;box-shadow:none}
+.src-panel{margin-top:14px}
+.src-row{margin-top:12px}
+.src-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.src-top>span{display:flex;align-items:center;gap:8px;font-weight:700}
+.src-top b{font-variant-numeric:tabular-nums}
+.src-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.src-bar{height:8px;border-radius:8px;background:var(--panel2);margin-top:6px;overflow:hidden}
+.src-bar i{display:block;height:100%;border-radius:8px}
+.src-sub{margin-top:4px;font-size:12px;color:var(--muted)}
+.svc-chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--muted);margin-right:10px}
+html[data-service="all"] .cta-row,html[data-service="all"] #shareBtn,html[data-service="all"] #goalPanel,html[data-service="all"] #openAddModalSmall,html[data-service="all"] #moneyRef,html[data-service="all"] #guestCalcPanel{display:none!important}
+html[data-service="eda"] #moneyRef,html[data-service="dostavka"] #moneyRef{display:none!important}
+html:not([data-service="all"]) #sourcesPanel{display:none}
+.shift-chips{margin-top:3px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;width:100%;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overscroll-behavior-y:none}
 body{
-  background:radial-gradient(ellipse at 80% -10%,rgba(0,168,255,.15) 0,transparent 46%),var(--bg);
+  background:radial-gradient(ellipse at 80% -10%,rgba(var(--accent-rgb),.15) 0,transparent 46%),var(--bg);
   padding-top:max(12px, var(--safe-top));
   padding-bottom:calc(28px + var(--safe-bottom));
   min-height:100dvh;
@@ -90,11 +134,11 @@ button{cursor:pointer}
   display:flex;
   align-items:center;
   justify-content:center;
-  box-shadow:0 4px 12px rgba(0,168,255,.28);
+  box-shadow:0 4px 12px rgba(var(--accent-rgb),.28);
   flex-shrink:0;
 }
 .brand{font-weight:900;letter-spacing:1.3px;font-size:16px;color:var(--text);line-height:1.15;white-space:nowrap}
-.brand span{color:var(--blue)}
+.brand span{color:var(--accent-ink)}
 .eyebrow{font-size:11px;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase}
 
 .top-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
@@ -128,7 +172,7 @@ button{cursor:pointer}
   height:52px;
   border:1px solid var(--hero-border);
   background:linear-gradient(180deg,var(--card-grad-start) 0%,var(--card-grad-mid) 100%);
-  color:var(--blue-dark);
+  color:var(--accent-ink);
   border-radius:14px;
   padding:0;
   font-size:22px;
@@ -180,7 +224,7 @@ button{cursor:pointer}
 .hero .amount{font-size:clamp(34px,8.5vw,52px);font-weight:850;letter-spacing:-1.8px;margin:6px 0;line-height:1.1;color:var(--text)}
 .hero .sub{color:var(--muted);font-size:14px}
 .hero-row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
-.delta{color:var(--blue-dark);font-weight:750;font-size:13px;background:var(--blue-soft);padding:7px 11px;border-radius:12px;white-space:nowrap}
+.delta{color:var(--accent-ink);font-weight:750;font-size:13px;background:var(--blue-soft);padding:7px 11px;border-radius:12px;white-space:nowrap}
 
 
 
@@ -198,7 +242,7 @@ button{cursor:pointer}
   justify-content:center;
   gap:7px;
   margin:0;
-  box-shadow:0 6px 18px rgba(0,168,255,.26);
+  box-shadow:0 6px 18px rgba(var(--accent-rgb),.26);
   transition:transform .12s ease, background .15s ease;
 }
 .main-cta:active{transform:scale(.98);background:var(--blue-dark)}
@@ -237,7 +281,7 @@ button{cursor:pointer}
 .layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;width:100%;max-width:100%}
 .layout.month-mode{grid-template-columns:minmax(0,1fr)}
 .panel.hidden-panel{display:none}
-.goal-need{margin-top:12px;padding:14px 16px;border-radius:16px;background:rgba(0,168,255,.13)}
+.goal-need{margin-top:12px;padding:14px 16px;border-radius:16px;background:rgba(var(--accent-rgb),.13)}
 .goal-need[hidden]{display:none}
 .goal-need .gn-k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .goal-need .gn-v{font-size:24px;font-weight:800;margin:4px 0;color:var(--text)}
@@ -285,8 +329,8 @@ button{cursor:pointer}
   min-width:36px;
   scroll-snap-align:start;
 }
-.barwrap:active{background:rgba(0,168,255,.08)}
-.bar{width:min(32px,76%);background:linear-gradient(180deg,#1eb4ff,#0091e0);border-radius:9px 9px 3px 3px;min-height:3px;position:relative;transition:height .25s ease}
+.barwrap:active{background:rgba(var(--accent-rgb),.08)}
+.bar{width:min(32px,76%);background:linear-gradient(180deg,var(--blue-light),var(--blue-dark));border-radius:9px 9px 3px 3px;min-height:3px;position:relative;transition:height .25s ease}
 .chart.month-scroll .bar{width:22px;border-radius:7px 7px 2px 2px}
 .bar.empty-bar{background:var(--panel2);min-height:4px}
 .bar small{
@@ -317,13 +361,13 @@ button{cursor:pointer}
 .chart-hint.visible{display:inline-flex}
 
 .progress{height:9px;background:var(--panel2);border-radius:20px;overflow:hidden;margin:12px 0 8px}
-.progress span{display:block;height:100%;background:linear-gradient(90deg,#38bdff,var(--blue));border-radius:20px;transition:width .25s ease}
+.progress span{display:block;height:100%;background:linear-gradient(90deg,var(--blue-light),var(--blue));border-radius:20px;transition:width .25s ease}
 .goalrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px}
 
 .muted{color:var(--muted)}
 
 .actions{display:flex;gap:8px;flex-wrap:wrap}
-.primary{background:var(--blue);border:0;color:#ffffff;font-weight:800;padding:11px 15px;border-radius:13px;min-height:42px}
+.primary{background:var(--blue);border:0;color:var(--on-accent);font-weight:800;padding:11px 15px;border-radius:13px;min-height:42px}
 .primary:active{background:var(--blue-dark)}
 .secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:10px 13px;border-radius:12px;min-height:40px}
 .secondary:active{background:#e1e6ee}
@@ -392,7 +436,7 @@ button{cursor:pointer}
   align-items:center;
   gap:6px;
   background:var(--blue-soft);
-  color:var(--blue-dark);
+  color:var(--accent-ink);
   font-size:12px;
   font-weight:750;
   padding:5px 10px;
@@ -454,7 +498,7 @@ button{cursor:pointer}
 .shift-date-badge .d-num{
   font-size:15px;
   font-weight:850;
-  color:var(--blue-dark);
+  color:var(--accent-ink);
 }
 .shift-date-badge .d-wd{
   font-size:10px;
@@ -498,7 +542,7 @@ button{cursor:pointer}
 .shift-rate-sub{
   font-size:11px;
   font-weight:700;
-  color:var(--blue-dark);
+  color:var(--accent-ink);
   background:var(--blue-soft);
   padding:2px 7px;
   border-radius:7px;
@@ -516,7 +560,7 @@ button{cursor:pointer}
   white-space:nowrap;
   font-size:12px;
   font-weight:750;
-  color:var(--blue-dark);
+  color:var(--accent-ink);
   background:transparent;
   border:0;
   padding:4px 2px;
@@ -529,16 +573,16 @@ button{cursor:pointer}
 .money-card[hidden]{display:none}
 .money-card h3{margin:0 0 6px;font-size:16px}
 .money-card p{margin:0 0 12px;font-size:14px;line-height:1.45;color:var(--muted)}
-.money-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border-radius:14px;background:var(--blue);color:#fff;font-weight:800;text-decoration:none;box-sizing:border-box}
+.money-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border-radius:14px;background:var(--blue);color:var(--on-accent);font-weight:800;text-decoration:none;box-sizing:border-box}
 .money-fine{margin-top:8px;font-size:11px;line-height:1.4;color:var(--muted)}
 .money-partner{padding:14px;border-radius:16px;background:var(--panel2);border:1px solid var(--line);margin-top:10px}
-.money-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:8px;background:rgba(0,168,255,.15);color:var(--blue-dark);margin-bottom:8px}
-.money-bonus{margin:-2px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(0,168,255,.13);font-size:15px;font-weight:800;color:var(--text)}
+.money-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:8px;background:rgba(var(--accent-rgb),.15);color:var(--accent-ink);margin-bottom:8px}
+.money-bonus{margin:-2px 0 12px;padding:12px 14px;border-radius:14px;background:rgba(var(--accent-rgb),.13);font-size:15px;font-weight:800;color:var(--text)}
 .money-bonus small{display:block;margin-top:3px;font-size:12px;font-weight:500;color:var(--muted)}
 .money-bonus[hidden]{display:none}
 .money-pros{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
 .money-pros li{position:relative;padding-left:26px;font-size:15px;line-height:1.35}
-.money-pros li::before{content:'✓';position:absolute;left:0;top:0;font-weight:900;color:#00a8ff}
+.money-pros li::before{content:'✓';position:absolute;left:0;top:0;font-weight:900;color:var(--blue)}
 .money-pros[hidden]{display:none}
 .share-day-btn{display:inline-flex;align-items:center;justify-content:center;min-width:34px}
 .shift-actions button{
@@ -557,7 +601,7 @@ button{cursor:pointer}
   margin-bottom:12px;
   position:relative;
   overflow:hidden;
-  box-shadow:0 6px 20px rgba(0,168,255,.08);
+  box-shadow:0 6px 20px rgba(var(--accent-rgb),.08);
 }
 .day-hero-card::after{
   content:'';
@@ -567,7 +611,7 @@ button{cursor:pointer}
   width:110px;
   height:110px;
   border-radius:50%;
-  background:radial-gradient(circle,rgba(0,168,255,.16) 0%,transparent 70%);
+  background:radial-gradient(circle,rgba(var(--accent-rgb),.16) 0%,transparent 70%);
   pointer-events:none;
 }
 .day-hero-top{
@@ -580,7 +624,7 @@ button{cursor:pointer}
 .day-hero-chip{
   font-size:11px;
   font-weight:750;
-  color:var(--blue-dark);
+  color:var(--accent-ink);
   background:var(--panel);
   border:1px solid var(--hero-border);
   padding:4px 9px;
@@ -630,7 +674,7 @@ button{cursor:pointer}
   display:block;
   height:100%;
   border-radius:99px;
-  background:linear-gradient(90deg,#38bdff,var(--blue));
+  background:linear-gradient(90deg,var(--blue-light),var(--blue));
 }
 
 .week-day-picker-list{
@@ -675,7 +719,7 @@ button{cursor:pointer}
   height:38px;
   border-radius:11px;
   background:var(--blue-soft);
-  color:var(--blue-dark);
+  color:var(--accent-ink);
   font-weight:850;
   font-size:13px;
   display:flex;
@@ -707,7 +751,7 @@ button{cursor:pointer}
 .week-day-opt-tag{
   font-size:11px;
   font-weight:700;
-  color:var(--blue-dark);
+  color:var(--accent-ink);
   margin-top:2px;
 }
 .weekcards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
@@ -873,8 +917,8 @@ button{cursor:pointer}
 }
 .period-btn.active{
   background:var(--blue);
-  color:#ffffff;
-  box-shadow:0 3px 10px rgba(0,168,255,.25);
+  color:var(--on-accent);
+  box-shadow:0 3px 10px rgba(var(--accent-rgb),.25);
 }
 
 .db-status-bar{
@@ -965,14 +1009,14 @@ button{cursor:pointer}
 @keyframes addedDayPulse{
   0%{
     transform:translateY(14px) scale(0.96);
-    box-shadow:0 0 0 0 rgba(0,168,255,.32);
+    box-shadow:0 0 0 0 rgba(var(--accent-rgb),.32);
     border-color:#5ec6ff;
     background:linear-gradient(180deg,#ffffff 0%,#eaf7ff 100%);
   }
   45%{
     transform:translateY(-2px) scale(1.012);
-    box-shadow:0 10px 26px rgba(0,168,255,.18);
-    border-color:#00a8ff;
+    box-shadow:0 10px 26px rgba(var(--accent-rgb),.18);
+    border-color:var(--blue);
     background:linear-gradient(180deg,#ffffff 0%,#e2f4ff 100%);
   }
   100%{
@@ -1052,7 +1096,7 @@ button{cursor:pointer}
   display:inline-flex;
   align-items:center;
   gap:6px;
-  background:#00a8ff;
+  background:var(--blue);
   color:#ffffff;
   font-size:11.5px;
   font-weight:800;
@@ -1062,7 +1106,7 @@ button{cursor:pointer}
 .added-summary-date{
   font-size:12.5px;
   font-weight:750;
-  color:var(--blue-dark);
+  color:var(--accent-ink);
 }
 .added-summary-total{
   font-size:26px;
@@ -1275,7 +1319,7 @@ html.dark-theme .secondary:active{
   background:var(--blue);
   border-color:var(--blue);
   color:#ffffff;
-  box-shadow:0 4px 12px rgba(0,168,255,.26);
+  box-shadow:0 4px 12px rgba(var(--accent-rgb),.26);
 }
 .pb-chip.active .pb-chip-lbl,
 .pb-chip.active .pb-chip-val{
@@ -1284,7 +1328,7 @@ html.dark-theme .secondary:active{
 .chart-reset-pill{
   border:1px solid var(--hero-border);
   background:var(--blue-soft);
-  color:var(--blue-dark);
+  color:var(--accent-ink);
   border-radius:999px;
   padding:3px 9px;
   font-size:11px;
@@ -1300,11 +1344,11 @@ html[data-role="local"] .tg-only,html[data-role="pending"] .tg-only{display:none
 .real-admin-only{display:none}
 html[data-real="admin"] .real-admin-only{display:block}
 .view-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px;width:100%;max-width:100%;box-sizing:border-box}
-.view-switch button{min-width:0;max-width:100%;padding:8px 5px;border-radius:12px;border:1.5px solid rgba(0,168,255,.35);background:transparent;color:inherit;font:inherit;font-weight:750;font-size:11.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;box-sizing:border-box}
-.view-switch button.on{background:#00a8ff;border-color:#00a8ff;color:#fff}
-.acct-card{margin-bottom:14px;padding:14px;border-radius:16px;background:rgba(0,168,255,.10);font-size:14px;line-height:1.5}
+.view-switch button{min-width:0;max-width:100%;padding:8px 5px;border-radius:12px;border:1.5px solid rgba(var(--accent-rgb),.35);background:transparent;color:inherit;font:inherit;font-weight:750;font-size:11.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;box-sizing:border-box}
+.view-switch button.on{background:var(--blue);border-color:var(--blue);color:var(--on-accent)}
+.acct-card{margin-bottom:14px;padding:14px;border-radius:16px;background:rgba(var(--accent-rgb),.10);font-size:14px;line-height:1.5}
 .acct-card b{font-weight:800}
-.acct-role{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:800;background:#00a8ff;color:#fff}
+.acct-role{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:800;background:var(--blue);color:var(--on-accent)}
 
 .cta-row{
   display:flex;
@@ -1347,7 +1391,7 @@ html[data-real="admin"] .real-admin-only{display:block}
   transform:scale(.94) rotate(-8deg);
   background:var(--blue-soft);
   border-color:var(--blue);
-  color:var(--blue-dark);
+  color:var(--accent-ink);
 }
 html.guest-mode #shiftListPanel,
 html[data-role="local"] #shiftListPanel,
@@ -1448,7 +1492,7 @@ html[data-role="guest"] #guestCalcPanel{
   border-radius:50%;
   background:var(--blue);
   border:3px solid var(--panel);
-  box-shadow:0 3px 10px rgba(0,168,255,.35);
+  box-shadow:0 3px 10px rgba(var(--accent-rgb),.35);
   cursor:pointer;
   transition:transform .12s ease, background .15s ease;
 }
@@ -1462,7 +1506,7 @@ html[data-role="guest"] #guestCalcPanel{
   border-radius:50%;
   background:var(--blue);
   border:3px solid var(--panel);
-  box-shadow:0 3px 10px rgba(0,168,255,.35);
+  box-shadow:0 3px 10px rgba(var(--accent-rgb),.35);
   cursor:pointer;
 }
 .slider-bounds{
@@ -1484,7 +1528,7 @@ html[data-role="guest"] #guestCalcPanel{
     <div class="brand-wrap">
       <div class="brand-logo" aria-hidden="true">
         <svg width="24" height="24" viewBox="0 0 100 100" fill="none">
-          <path d="M51 54 C43 32, 31 19, 20 22 C8 25, 11 54, 24 72 C34 86, 48 90, 56 89 C69 87, 85 73, 88 48 C91 27, 81 18, 69 20 C59 22, 54 37, 51 54 Z" fill="#ffffff"/>
+          <path d="M51 54 C43 32, 31 19, 20 22 C8 25, 11 54, 24 72 C34 86, 48 90, 56 89 C69 87, 85 73, 88 48 C91 27, 81 18, 69 20 C59 22, 54 37, 51 54 Z" style="fill:var(--on-accent)"/>
         </svg>
       </div>
       <div>
@@ -1514,6 +1558,9 @@ html[data-role="guest"] #guestCalcPanel{
     </div>
   </header>
 
+  <div class="svc-tabs" id="svcTabs" role="tablist" aria-label="Сервис"><button class="svc-tab" type="button" role="tab" data-svc="all" aria-selected="false" aria-label="Общий доход" title="Общий доход"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/></svg></button><button class="svc-tab" type="button" role="tab" data-svc="eda" aria-selected="false" aria-label="Яндекс Еда" title="Яндекс Еда"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3v7a2 2 0 0 0 2 2v9"/><path d="M5 3v5M9 3v5"/><path d="M17 21V3c-2.2 1.4-3.5 4-3.5 7.5 0 1.4.9 2.5 2.1 2.5H17"/></svg></button><button class="svc-tab" type="button" role="tab" data-svc="dostavka" aria-selected="false" aria-label="Яндекс Доставка" title="Яндекс Доставка"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.2A6 6 0 0 1 18 10.8C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></svg></button><button class="svc-tab" type="button" role="tab" data-svc="lavka" aria-selected="false" aria-label="Яндекс Лавка" title="Яндекс Лавка"><svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M51 54 C43 32, 31 19, 20 22 C8 25, 11 54, 24 72 C34 86, 48 90, 56 89 C69 87, 85 73, 88 48 C91 27, 81 18, 69 20 C59 22, 54 37, 51 54 Z"/></svg></button></div>
+  <div class="svc-name" id="svcName">Яндекс Лавка</div>
+
   <nav class="period-switcher" aria-label="Выбор периода дохода">
     <button class="period-btn" type="button" data-period="day">За день</button>
     <button class="period-btn active" type="button" data-period="week">За неделю</button>
@@ -1524,7 +1571,7 @@ html[data-role="guest"] #guestCalcPanel{
     <button class="hero-nav-btn" id="prevPeriod" type="button" aria-label="Предыдущий период" title="Назад">‹</button>
     <section class="hero">
       <svg class="hero-watermark" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-        <path d="M51 54 C43 32, 31 19, 20 22 C8 25, 11 54, 24 72 C34 86, 48 90, 56 89 C69 87, 85 73, 88 48 C91 27, 81 18, 69 20 C59 22, 54 37, 51 54 Z" fill="#00a8ff"/>
+        <path d="M51 54 C43 32, 31 19, 20 22 C8 25, 11 54, 24 72 C34 86, 48 90, 56 89 C69 87, 85 73, 88 48 C91 27, 81 18, 69 20 C59 22, 54 37, 51 54 Z" style="fill:var(--blue)"/>
       </svg>
       <div class="eyebrow" id="periodLabel">НЕДЕЛЯ</div>
       <div class="hero-row">
@@ -1581,6 +1628,7 @@ html[data-role="guest"] #guestCalcPanel{
   </div>
 
   <section id="dashboard">
+    <div class="panel src-panel" id="sourcesPanel"><h2><span>Откуда доход</span></h2><div id="sourcesList"></div></div>
     <div class="layout">
       <div class="panel" id="chartPanel">
         <h2>
@@ -1625,7 +1673,7 @@ html[data-role="guest"] #guestCalcPanel{
     <div class="panel" id="guestCalcPanel">
       <h2>
         <span style="display:inline-flex;align-items:center;gap:8px">
-          <span class="extra-bonus-icon" style="width:28px;height:28px;border-radius:9px;background:var(--blue-soft);color:var(--blue-dark);box-shadow:none" aria-hidden="true">
+          <span class="extra-bonus-icon" style="width:28px;height:28px;border-radius:9px;background:var(--blue-soft);color:var(--accent-ink);box-shadow:none" aria-hidden="true">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <rect x="4" y="2" width="16" height="20" rx="2"/>
               <line x1="8" y1="6" x2="16" y2="6"/>
@@ -1666,7 +1714,7 @@ html[data-role="guest"] #guestCalcPanel{
 
       <div class="extra-bonus-card" id="calcTopRatingCard" style="margin-top:12px;margin-bottom:0">
         <div class="extra-bonus-left">
-          <div class="extra-bonus-icon" style="background:var(--blue);box-shadow:0 3px 10px rgba(0,168,255,.28)" aria-hidden="true">
+          <div class="extra-bonus-icon" style="background:var(--blue);box-shadow:0 3px 10px rgba(var(--accent-rgb),.28)" aria-hidden="true">
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
             </svg>
@@ -1854,7 +1902,7 @@ html[data-role="guest"] #guestCalcPanel{
     </div>
     <div class="extra-bonus-card" id="darkThemeCard" style="margin-bottom:14px">
       <div class="extra-bonus-left">
-        <div class="extra-bonus-icon" style="background:#0091e0;box-shadow:0 3px 10px rgba(0,168,255,.28)" aria-hidden="true">
+        <div class="extra-bonus-icon" style="background:var(--blue-dark);box-shadow:0 3px 10px rgba(var(--accent-rgb),.28)" aria-hidden="true">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
           </svg>
@@ -2167,11 +2215,35 @@ const BACKUP_SEED = {
   weekConfigs: {}
 };
 
-function getWeekConfig(k){
-  if(db?.weekConfigs?.[k]){
-    return {...DEFAULT_WEEK_CONFIG, ...db.weekConfigs[k]};
+
+const SERVICES={
+  all:{name:'Общий доход',color:'#8a94a6'},
+  eda:{name:'Яндекс Еда',color:'#FCE000'},
+  dostavka:{name:'Яндекс Доставка',color:'#F4381B'},
+  lavka:{name:'Яндекс Лавка',color:'#00a8ff'}
+};
+const SVC_LIST=['eda','dostavka','lavka'];
+const SVC_ICON_HTML={};
+let activeService='lavka';
+try{ const v=localStorage.getItem('wm_service'); if(SERVICES[v]) activeService=v; }catch(e){}
+const svcOf=s=>(s&&s.service)||'lavka';
+const SH=()=>activeService==='all'?db.shifts:db.shifts.filter(s=>svcOf(s)===activeService);
+const findRec=d=>db.shifts.find(x=>x.date===d&&svcOf(x)===activeService);
+const cfgKey=(k,svc)=>{ const v=svc||activeService; return (v==='lavka'||v==='all')?k:v+':'+k; };
+function recFor(dStr){
+  const arr=SH().filter(x=>x.date===dStr);
+  if(arr.length<=1) return arr[0];
+  const a={date:dStr,service:'all',rate:0,orderRate:0,slots:0,orderPay:0,tips:0,bonus:0};
+  arr.forEach(x=>{a.slots+=Number(x.slots)||0;a.orderPay+=Number(x.orderPay)||0;a.tips+=Number(x.tips)||0;a.bonus+=Number(x.bonus)||0;});
+  return a;
+}
+function getWeekConfig(k,svc){
+  const sv=svc||activeService;
+  const ck=cfgKey(k,sv);
+  if(db?.weekConfigs?.[ck]){
+    return {...DEFAULT_WEEK_CONFIG, ...db.weekConfigs[ck]};
   }
-  const wShifts=(db?.shifts||[]).filter(s=>weekKey(parse(s.date))===k);
+  const wShifts=(db?.shifts||[]).filter(s=>weekKey(parse(s.date))===k&&svcOf(s)===(sv==="all"?"lavka":sv));
   const lastS=wShifts[wShifts.length-1];
   return {
     ...DEFAULT_WEEK_CONFIG,
@@ -2184,12 +2256,15 @@ function mergeSameDayShifts(list){
   const byDate=new Map();
   (list||[]).forEach((s,idx)=>{
     if(!s||!s.date) return;
-    const dKey=s.date;
-    const cfg=getWeekConfig(weekKey(parse(dKey)));
+    const dKey0=s.date;
+    const sv=svcOf(s);
+    const dKey=sv+'|'+dKey0;
+    const cfg=getWeekConfig(weekKey(parse(dKey0)),sv);
     if(!byDate.has(dKey)){
       byDate.set(dKey,{
-        id:s.id||('d_'+dKey+'_'+idx),
-        date:dKey,
+        id:s.id||('d_'+sv+'_'+dKey0+'_'+idx),
+        service:sv,
+        date:dKey0,
         rate:Number(s.rate)||cfg.hourRate,
         orderRate:Number(s.orderRate)||cfg.orderRate,
         extraBonus20:Boolean(s.extraBonus20),
@@ -2209,7 +2284,7 @@ function mergeSameDayShifts(list){
       if(s.extraBonus20) target.extraBonus20=true;
     }
   });
-  return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date));
+  return [...byDate.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.service.localeCompare(b.service));
 }
 
 function getCurrentRole(){
@@ -2334,6 +2409,21 @@ function makeRandomDemoBackup(){
     };
   }
 
+  // Демо для остальных сервисов: часть дней, меньше часов
+  [['eda',0.45,[3,7],[2.5,4]],['dostavka',0.3,[3,6],[1.8,3]]].forEach(([svc,prob,hr,oph])=>{
+    const hRate = svc==='eda'?210:230, oRate = svc==='eda'?72:95;
+    for(let off=34; off>=0; off--){
+      if(Math.random()>prob) continue;
+      const d=addDays(today,-off), ds=iso(d);
+      const h=randDemoStep(hr[0],hr[1],0.5);
+      const ords=Math.max(1,Math.round(h*randDemoStep(oph[0],oph[1],0.1)));
+      shifts.push({id:`demo_${svc}_${ds}`,service:svc,date:ds,rate:hRate,orderRate:oRate,extraBonus20:false,
+        slots:Number((h*hRate).toFixed(2)),orderPay:Number((ords*oRate).toFixed(2)),
+        tips:Math.random()<0.5?randDemoStep(40,300,10):0,bonus:Math.random()<0.15?randDemoStep(300,1500,50):0});
+      const wk=svc+':'+weekKey(d);
+      if(!weekConfigs[wk]) weekConfigs[wk]={orders:svc==='eda'?120:70,bonus:svc==='eda'?3000:2500,hourRate:hRate,orderRate:oRate};
+    }
+  });
   return {
     updatedAt: Date.now(),
     shifts: mergeSameDayShifts(shifts),
@@ -2424,7 +2514,7 @@ function save(){
 }
 
 function getEffectiveOrderRate(s){
-  const cfg=getWeekConfig(weekKey(parse(s.date)));
+  const cfg=getWeekConfig(weekKey(parse(s.date)),svcOf(s));
   const base=Number(s.orderRate)||cfg.orderRate;
   return base + (s.extraBonus20 ? 20 : 0);
 }
@@ -2453,11 +2543,11 @@ function sumShifts(arr){
 }
 
 function totals(k){
-  return sumShifts(db.shifts.filter(s=>weekKey(parse(s.date))===k));
+  return sumShifts(SH().filter(s=>weekKey(parse(s.date))===k));
 }
 
 function monthTotals(ym){
-  return sumShifts(db.shifts.filter(s=>monthKeyFromDateStr(s.date)===ym));
+  return sumShifts(SH().filter(s=>monthKeyFromDateStr(s.date)===ym));
 }
 
 function toast(s){
@@ -2534,10 +2624,10 @@ function shiftMonthKey(ym, delta){
 function getPeriodData(){
   if(periodMode==='day'){
     const dKey=currentDayKey();
-    const arr=db.shifts.filter(s=>s.date===dKey);
+    const arr=SH().filter(s=>s.date===dKey);
     const t=sumShifts(arr);
     const prevKey=iso(addDays(parse(dKey),-1));
-    const prev=sumShifts(db.shifts.filter(s=>s.date===prevKey));
+    const prev=sumShifts(SH().filter(s=>s.date===prevKey));
     const cfg=getWeekConfig(weekKey(parse(dKey)));
     const wTot=totals(weekKey(parse(dKey)));
     return {
@@ -2553,7 +2643,7 @@ function getPeriodData(){
   }
   if(periodMode==='month'){
     const ym=currentMonthKey();
-    const arr=db.shifts.filter(s=>monthKeyFromDateStr(s.date)===ym);
+    const arr=SH().filter(s=>monthKeyFromDateStr(s.date)===ym);
     const t=sumShifts(arr);
     const prevYm=shiftMonthKey(ym,-1);
     const prev=monthTotals(prevYm);
@@ -2571,7 +2661,7 @@ function getPeriodData(){
   }
   const wkStart=currentWeekStart();
   const wkKey=iso(wkStart);
-  const arr=db.shifts.filter(s=>weekKey(parse(s.date))===wkKey);
+  const arr=SH().filter(s=>weekKey(parse(s.date))===wkKey);
   const t=sumShifts(arr);
   const prev=totals(weekKey(addDays(wkStart,-7)));
   const cfg=getWeekConfig(wkKey);
@@ -2637,7 +2727,7 @@ function renderChart(pd){
     const daysInMonth=new Date(y,m,0).getDate();
     const dayItems=Array.from({length:daysInMonth},(_,idx)=>{
       const dStr=`${ym}-${String(idx+1).padStart(2,'0')}`;
-      const rec=db.shifts.find(s=>s.date===dStr);
+      const rec=recFor(dStr);
       const val=sliceActive ? getSliceValueFromShift(rec, activeBreakdownSlice) : (rec?shiftStats(rec).income:0);
       const isToday=dStr===todayStr;
       const isPastOrToday=dStr<=todayStr;
@@ -2661,7 +2751,7 @@ function renderChart(pd){
     const weekDays=Array.from({length:7},(_,i)=>addDays(wkStart,i));
     const vals=weekDays.map(d=>{
       const dStr=iso(d);
-      const rec=db.shifts.find(s=>s.date===dStr);
+      const rec=recFor(dStr);
       const val=sliceActive ? getSliceValueFromShift(rec, activeBreakdownSlice) : (rec?shiftStats(rec).income:0);
       return {dStr, val};
     });
@@ -2701,7 +2791,7 @@ function syncSettingsInputs(){
 }
 
 function hasPeriodData(mode, targetDate){
-  const activeShifts=(db.shifts||[]).filter(s=>{
+  const activeShifts=SH().filter(s=>{
     const z=shiftStats(s);
     return z.income>0 || z.orders>0 || z.hours>0;
   });
@@ -2724,7 +2814,7 @@ function stepCursor(mode, delta){
 }
 
 function getAvailableDates(mode){
-  const activeShifts=(db.shifts||[]).filter(s=>{
+  const activeShifts=SH().filter(s=>{
     const z=shiftStats(s);
     return z.income>0 || z.orders>0 || z.hours>0;
   });
@@ -2764,6 +2854,70 @@ function updatePeriodNavButtons(){
   }
 }
 
+const SVC_SVG={
+ all:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="2"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/></svg>'
+};
+const SVC_WM={
+ lavka:'<path d="M51 54 C43 32, 31 19, 20 22 C8 25, 11 54, 24 72 C34 86, 48 90, 56 89 C69 87, 85 73, 88 48 C91 27, 81 18, 69 20 C59 22, 54 37, 51 54 Z" style="fill:var(--blue)"/>',
+ eda:'<g transform="translate(14 14) scale(3)" fill="none" stroke="var(--blue)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v7a2 2 0 0 0 2 2v9"/><path d="M5 3v5M9 3v5"/><path d="M17 21V3c-2.2 1.4-3.5 4-3.5 7.5 0 1.4.9 2.5 2.1 2.5H17"/></g>',
+ dostavka:'<g transform="translate(14 14) scale(3)" fill="none" stroke="var(--blue)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.6-6-10.2A6 6 0 0 1 18 10.8C18 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/></g>',
+ all:'<g fill="var(--blue)"><rect x="14" y="14" width="33" height="33" rx="9"/><rect x="53" y="14" width="33" height="33" rx="9"/><rect x="14" y="53" width="33" height="33" rx="9"/><rect x="53" y="53" width="33" height="33" rx="9"/></g>'
+};
+function applyService(){
+  const de=document.documentElement;
+  de.dataset.service=activeService;
+  document.querySelectorAll('.svc-tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.svc===activeService)));
+  const nm=document.getElementById('svcName'); if(nm) nm.textContent=SERVICES[activeService].name;
+  const wm=document.querySelector('.hero-watermark'); if(wm) wm.innerHTML=SVC_WM[activeService];
+  const lt=document.getElementById('listTitle');
+}
+function setService(v){
+  if(!SERVICES[v]||v===activeService) return;
+  activeService=v;
+  try{ localStorage.setItem('wm_service',v); }catch(e){}
+  activeBreakdownSlice=null;
+  applyService();
+  render();
+}
+document.getElementById('svcTabs').addEventListener('click',e=>{
+  const b=e.target.closest('.svc-tab'); if(b) setService(b.dataset.svc);
+});
+function moneyShort(n){ return money(Math.round(n)); }
+function sourcesHtml(list){
+  const per={}; SVC_LIST.forEach(k=>per[k]={income:0,orders:0,hours:0});
+  list.forEach(x=>{const z=shiftStats(x),a=per[svcOf(x)]; if(!a) return; a.income+=z.income;a.orders+=z.orders;a.hours+=z.hours;});
+  const total=SVC_LIST.reduce((a,k)=>a+per[k].income,0);
+  if(!total) return '<div class="empty">За выбранный период дохода пока нет</div>';
+  return SVC_LIST.filter(k=>per[k].income>0).sort((a,b)=>per[b].income-per[a].income).map(k=>{
+    const a=per[k], p=Math.round(a.income/total*100);
+    return `<div class="src-row"><div class="src-top"><span><i class="src-dot" style="background:${SERVICES[k].color}"></i>${SERVICES[k].name}</span><b>${money(a.income)} <span class="muted" style="font-weight:600;font-size:11.5px">(${p}%)</span></b></div><div class="src-bar"><i style="width:${p}%;background:${SERVICES[k].color}"></i></div><div class="src-sub">${ordersText(a.orders)} · ${fmt(a.hours)} ч · ${money(a.hours?a.income/a.hours:0)}/ч</div></div>`;
+  }).join('');
+}
+function allListHtml(sorted){
+  if(!sorted.length) return '<div class="empty">За выбранный период записей пока нет</div>';
+  const byDate={}; sorted.forEach(x=>{(byDate[x.date]=byDate[x.date]||[]).push(x);});
+  return '<div class="shift-list-grid">'+Object.keys(byDate).sort().map(d=>{
+    const arr=byDate[d], t=sumShifts(arr), dt=parse(d);
+    const dayNum=String(dt.getDate()).padStart(2,'0');
+    const wd=dt.toLocaleDateString('ru-RU',{weekday:'short'}).replace('.','');
+    const title=dt.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+    const chips=SVC_LIST.filter(k=>arr.some(x=>svcOf(x)===k)).map(k=>`<span class="svc-chip"><i class="src-dot" style="background:${SERVICES[k].color}"></i>${SERVICES[k].name.replace('Яндекс ','')}</span>`).join('');
+    return `<div class="shift-card"><button class="shift-card-top" type="button" onclick="openAllDayDetails('${d}')"><div class="shift-card-left"><div class="shift-date-badge"><span class="d-num">${dayNum}</span><span class="d-wd">${wd}</span></div><div class="shift-info-col"><div class="shift-date-title">${title}</div><div class="shift-meta-line"><span>${fmt(t.orders)} зак.</span><span>·</span><span>${fmt(t.hours)} ч</span></div><div class="shift-chips">${chips}</div></div></div><div class="shift-card-right"><div class="shift-income-pill">${money(t.income)}</div><div class="shift-rate-sub">${money(t.hours?t.income/t.hours:0)}/ч</div></div></button></div>`;
+  }).join('')+'</div>';
+}
+function openAllDayDetails(dateStr){
+  inspectedDateKey=null;
+  const arr=db.shifts.filter(x=>x.date===dateStr), t=sumShifts(arr);
+  const rows=SVC_LIST.filter(k=>arr.some(x=>svcOf(x)===k)).map(k=>{
+    const z=sumShifts(arr.filter(x=>svcOf(x)===k)), p=t.income?Math.round(z.income/t.income*100):0;
+    return `<div class="day-breakdown-item"><div class="day-breakdown-row"><span class="muted">${SERVICES[k].name}</span><b>${money(z.income)} <span class="muted" style="font-weight:600;font-size:11.5px">(${p}%)</span></b></div><div class="day-breakdown-bar"><span style="width:${p}%;background:${SERVICES[k].color}"></span></div><div class="src-sub">${ordersText(z.orders)} · ${fmt(z.hours)} ч</div></div>`;
+  }).join('');
+  document.getElementById('dayDetailContent').innerHTML=`<div class="day-hero-card"><div class="day-hero-top"><span class="day-hero-label">Итог за день</span><span class="day-hero-chip">${dateLabel(dateStr)}</span></div><div class="day-hero-amount">${money(t.income)}</div><div class="day-hero-meta">${ordersText(t.orders)} · ${fmt(t.hours)} ч на линии</div></div><div class="day-breakdown-card"><div class="day-breakdown-title">Откуда доход</div>${rows||'<div class="empty">Записей нет</div>'}</div>`;
+  const eb=document.getElementById('dayDetailEditBtn'); if(eb) eb.style.display='none';
+  openModalById('dayDetailModal');
+}
+window.openAllDayDetails=openAllDayDetails;
+
 function render(){
   ensureCursorHasData(periodMode);
   document.querySelectorAll('.period-btn').forEach(b=>{
@@ -2788,6 +2942,8 @@ function render(){
   document.getElementById('hourHint').textContent=pd.prev.hours?`${(curRate-prevRate)>=0?'+':''}${fmt(curRate-prevRate)} ₽ к прошлому`:'средний темп';
 
   renderChart(pd);
+  if(activeService==='all'){ const sl=document.getElementById('sourcesList'); if(sl) sl.innerHTML=sourcesHtml(pd.listShifts); }
+  { const eb=document.getElementById('dayDetailEditBtn'); if(eb && activeService!=='all') eb.style.display=''; }
 
   const layoutEl=document.querySelector('.layout');
   const goalPanelEl=document.getElementById('goalPanel');
@@ -2844,18 +3000,18 @@ function render(){
       if(ctaRowEl) ctaRowEl.classList.remove('single-cta');
       if(periodMode==='day'){
         const dKey=currentDayKey();
-        editMainBtn.disabled=!db.shifts.some(x=>x.date===dKey);
+        editMainBtn.disabled=!findRec(dKey);
       }else{
         const wkStart=currentWeekStart();
-        const hasWeekDay=Array.from({length:7},(_,i)=>iso(addDays(wkStart,i))).some(dStr=>db.shifts.some(x=>x.date===dStr));
+        const hasWeekDay=Array.from({length:7},(_,i)=>iso(addDays(wkStart,i))).some(dStr=>!!findRec(dStr));
         editMainBtn.disabled=!hasWeekDay;
       }
     }
   }
 
-  document.getElementById('listTitle').textContent=periodMode==='day'?'Запись за день':(periodMode==='month'?'Записи за месяц':'Записи за неделю');
+  document.getElementById('listTitle').textContent=activeService==='all'?(periodMode==='day'?'Доход за день':periodMode==='month'?'Доход по дням месяца':'Доход по дням недели'):periodMode==='day'?'Запись за день':(periodMode==='month'?'Записи за месяц':'Записи за неделю');
   const sorted=[...pd.listShifts].sort((a,b)=>a.date.localeCompare(b.date));
-  document.getElementById('shiftList').innerHTML=sorted.length ? `<div class="shift-list-grid">${sorted.map(s=>{
+  document.getElementById('shiftList').innerHTML=activeService==='all' ? allListHtml(sorted) : sorted.length ? `<div class="shift-list-grid">${sorted.map(s=>{
     const z=shiftStats(s);
     const dtObj=parse(s.date);
     const dayNum=String(dtObj.getDate()).padStart(2,'0');
@@ -3248,7 +3404,7 @@ function openWeekDayPicker(){
   const days=Array.from({length:7},(_,i)=>addDays(wkStart,i));
   document.getElementById('weekDayPickerList').innerHTML=days.map((d,idx)=>{
     const dStr=iso(d);
-    const rec=db.shifts.find(x=>x.date===dStr);
+    const rec=findRec(dStr);
     const z=rec?shiftStats(rec):null;
     const dayNum=String(d.getDate()).padStart(2,'0');
     const lbl=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
@@ -3299,7 +3455,7 @@ document.getElementById('openEditModalBtn').addEventListener('click',()=>{
   if(periodMode==='month') return;
   if(periodMode==='day'){
     const dKey=currentDayKey();
-    if(db.shifts.some(x=>x.date===dKey)){
+    if(findRec(dKey)){
       editShiftByDate(dKey);
     }else{
       toast('За выбранный день нет записи');
@@ -3316,8 +3472,9 @@ document.getElementById('cancelEdit').addEventListener('click',()=>{resetForm();
 document.getElementById('clearForm').onclick=()=>resetForm();
 
 function openDayDetails(dateStr){
+  if(activeService==='all') return openAllDayDetails(dateStr);
   inspectedDateKey=dateStr;
-  const s=db.shifts.find(x=>x.date===dateStr);
+  const s=findRec(dateStr);
   const cfg=getWeekConfig(weekKey(parse(dateStr)));
   const editBtn=document.getElementById('dayDetailEditBtn');
   document.getElementById('dayDetailTitle').textContent=`${fullDateLabel(dateStr)}`;
@@ -3347,8 +3504,8 @@ function openDayDetails(dateStr){
   const isExtra=Boolean(s.extraBonus20);
   const totalInc=Math.max(1, z.income);
   const items=[
-    {label:'За слот', val:Number(s.slots)||0, color:'linear-gradient(90deg,#38bdff,#0091e0)'},
-    {label:'Доход за заказы', val:Number(s.orderPay)||0, color:'linear-gradient(90deg,#00a8ff,#0284c7)'},
+    {label:'За слот', val:Number(s.slots)||0, color:'linear-gradient(90deg,var(--blue-light),var(--blue-dark))'},
+    {label:'Доход за заказы', val:Number(s.orderPay)||0, color:'linear-gradient(90deg,var(--blue),var(--blue-dark))'},
     {label:'Чаевые', val:Number(s.tips)||0, color:'linear-gradient(90deg,#34d399,#16a34a)'},
     {label:'Бонус', val:Number(s.bonus)||0, color:'linear-gradient(90deg,#60a5fa,#2563eb)'}
   ];
@@ -3404,12 +3561,12 @@ document.getElementById('dayDetailEditBtn').addEventListener('click',()=>{
   if(!inspectedDateKey) return;
   const dKey=inspectedDateKey;
   closeModalById('dayDetailModal');
-  if(db.shifts.some(x=>x.date===dKey)) editShiftByDate(dKey);
+  if(findRec(dKey)) editShiftByDate(dKey);
   else {resetForm(dKey);openModalById('recordModal')}
 });
 
 function editShiftByDate(dateStr){
-  const s=db.shifts.find(x=>x.date===dateStr);
+  const s=findRec(dateStr);
   if(!s) return;
   document.getElementById('date').value=s.date;
   document.getElementById('slots').value=s.slots||'';
@@ -3423,12 +3580,12 @@ function editShiftByDate(dateStr){
 
 function deleteShiftByDate(dateStr){
   if(confirm(`Удалить запись за ${dateLabel(dateStr)}?`)){
-    db.shifts=db.shifts.filter(s=>s.date!==dateStr);
+    db.shifts=db.shifts.filter(s=>!(s.date===dateStr&&svcOf(s)===activeService));
     save();render();toast('Запись удалена');
   }
 }
 window.toggleDayExtraBonus=(dateStr, enabled)=>{
-  const rec=db.shifts.find(x=>x.date===dateStr);
+  const rec=findRec(dateStr);
   if(!rec) return;
   rec.extraBonus20=Boolean(enabled);
   save();
@@ -3455,11 +3612,11 @@ document.getElementById('shiftForm').addEventListener('submit',e=>{
   const cfg=getWeekConfig(weekKey(parse(dateVal)));
   let keptExtra=false;
   if(prevDateKey){
-    const prevRec=db.shifts.find(x=>x.date===prevDateKey);
+    const prevRec=findRec(prevDateKey);
     if(prevRec && prevRec.extraBonus20) keptExtra=true;
-    db.shifts=db.shifts.filter(x=>x.date!==prevDateKey);
+    db.shifts=db.shifts.filter(x=>!(x.date===prevDateKey&&svcOf(x)===activeService));
   }
-  const existing=db.shifts.find(x=>x.date===dateVal);
+  const existing=findRec(dateVal);
   if(existing){
     existing.slots=Number(((Number(existing.slots)||0)+incoming.slots).toFixed(2));
     existing.orderPay=Number(((Number(existing.orderPay)||0)+incoming.orderPay).toFixed(2));
@@ -3468,7 +3625,7 @@ document.getElementById('shiftForm').addEventListener('submit',e=>{
     existing.rate=cfg.hourRate;
     existing.orderRate=cfg.orderRate;
   }else{
-    db.shifts.push({id:'s_'+dateVal+'_'+Date.now(),date:dateVal,rate:cfg.hourRate,orderRate:cfg.orderRate,extraBonus20:keptExtra,...incoming});
+    db.shifts.push({id:'s_'+activeService+'_'+dateVal+'_'+Date.now(),service:activeService,date:dateVal,rate:cfg.hourRate,orderRate:cfg.orderRate,extraBonus20:keptExtra,...incoming});
   }
   db.shifts=mergeSameDayShifts(db.shifts);
   cursorDate=parse(dateVal);
@@ -3487,7 +3644,7 @@ document.getElementById('shiftForm').addEventListener('submit',e=>{
     incoming.bonus>0 ? `<div class="added-pill"><span>Бонус:</span><b>${money(incoming.bonus)}</b></div>` : ''
   ].filter(Boolean).join('');
 
-  const updatedRec=db.shifts.find(x=>x.date===dateVal);
+  const updatedRec=findRec(dateVal);
   const updatedDayIncome=updatedRec ? shiftStats(updatedRec).income : addedTotal;
 
   document.getElementById('addedSummaryContent').innerHTML=`
@@ -3527,7 +3684,7 @@ function renderHistory(){
     if(titleEl) titleEl.textContent=`Недели · ${monthTitleLabel(ym)}`;
 
     const weekStarts=new Set();
-    db.shifts.forEach(s=>{
+    SH().forEach(s=>{
       if(monthKeyFromDateStr(s.date)===ym){
         const st=shiftStats(s);
         if(st.income > 0 || st.orders > 0 || st.hours > 0){
@@ -3547,7 +3704,7 @@ function renderHistory(){
   }
 
   if(titleEl) titleEl.textContent='История периодов';
-  const months=[...new Set(db.shifts.map(s=>monthKeyFromDateStr(s.date)))].sort().reverse();
+  const months=[...new Set(SH().map(s=>monthKeyFromDateStr(s.date)))].sort().reverse();
   const activeYm=currentMonthKey();
   document.getElementById('historyCards').innerHTML=months.map(ym=>{
     const mt=monthTotals(ym);
@@ -3583,13 +3740,13 @@ document.getElementById('saveGoals').onclick=()=>{
   const k=weekKey(currentWeekStart());
   const newHourRate=Number(document.getElementById('weekHourRateInput').value)||190;
   const newOrderRate=Number(document.getElementById('weekOrderRateInput').value)||83;
-  db.weekConfigs[k]={
+  db.weekConfigs[cfgKey(k)]={
     orders:Number(document.getElementById('goalOrdersInput').value)||256,
     bonus:Number(document.getElementById('goalBonusInput').value)||0,
     hourRate:newHourRate,
     orderRate:newOrderRate
   };
-  db.shifts.forEach(s=>{if(weekKey(parse(s.date))===k){s.rate=newHourRate;s.orderRate=newOrderRate}});
+  db.shifts.forEach(s=>{if(svcOf(s)===activeService&&weekKey(parse(s.date))===k){s.rate=newHourRate;s.orderRate=newOrderRate}});
   save();render();closeModalById('weekSettingsModal');toast('Настройки недели сохранены');
 };
 
@@ -3662,6 +3819,7 @@ document.getElementById('importFile').onchange=async e=>{
   }catch{alert('Не удалось прочитать резервную копию')}
 };
 
+applyService();
 render();
 resetForm();
 updateDbStatusUI();
@@ -3721,21 +3879,23 @@ function buildShareCanvas(pd, hideSum){
   const x=c.getContext('2d'), F='Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
   const rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
   const t=pd.t, hrs=t.hours, perHour=hrs?t.income/hrs:0, ordHour=hrs?t.orders/hrs:0;
+  const AC=({eda:'#FCE000',dostavka:'#F4381B',all:'#cfd6e2',lavka:'#19b2ff'})[activeService]||'#19b2ff';
+  const ON=({eda:'#1a1a1a',dostavka:'#ffffff',all:'#0d1015',lavka:'#0d1015'})[activeService]||'#0d1015';
   x.fillStyle='#0d1015'; x.fillRect(0,0,W,H); x.textBaseline='alphabetic';
-  x.font=`800 34px ${F}`; const label=pd.label.replace(/^Неделя/,'Моя неделя').replace(/^День/,'Мой день').replace(/^Месяц/,'Мой месяц');
+  x.font=`800 34px ${F}`; const label=(activeService==='lavka'?'':SERVICES[activeService].name.replace('Яндекс ','')+' · ')+pd.label.replace(/^Неделя/,'Моя неделя').replace(/^День/,'Мой день').replace(/^Месяц/,'Мой месяц');
   const bw=Math.min(W-160,x.measureText(label).width+60);
-  x.fillStyle='#19b2ff'; rr(80,90,bw,70,35); x.fill(); x.fillStyle='#0d1015'; x.fillText(label,110,137,bw-60);
+  x.fillStyle=AC; rr(80,90,bw,70,35); x.fill(); x.fillStyle=ON; x.fillText(label,110,137,bw-60);
   x.fillStyle='#9aa5b6'; x.font=`600 36px ${F}`; x.fillText(hideSum?'ДОХОД В ЧАС':(/^День/.test(pd.label)?'ДОХОД ЗА ДЕНЬ':/^Месяц/.test(pd.label)?'ДОХОД ЗА МЕСЯЦ':'ДОХОД ЗА НЕДЕЛЮ'),80,285);
   const hero=money(Math.round(hideSum?perHour:t.income)); let fs=190; x.font=`800 ${fs}px ${F}`;
   while(x.measureText(hero).width>W-160 && fs>80){fs-=6;x.font=`800 ${fs}px ${F}`;}
-  x.fillStyle='#19b2ff'; x.fillText(hero,80,285+fs);
+  x.fillStyle=AC; x.fillText(hero,80,285+fs);
   const cards=[[`${fmt(Math.round(hrs*10)/10)} ч`,'на линии'],[fmt(Math.round(t.orders)),ordersWord(Math.round(t.orders))+' доставлено']];
   cards.forEach((cd,i)=>{const cx=80+i*(440+40);x.fillStyle='#151a22';rr(cx,640,440,300,40);x.fill();x.fillStyle='#f3f6fa';x.font=`800 110px ${F}`;x.fillText(cd[0],cx+48,640+150,350);x.fillStyle='#9aa5b6';x.font=`500 36px ${F}`;x.fillText(cd[1],cx+48,640+230,350);});
   x.fillStyle='#151a22'; rr(80,980,920,150,40); x.fill();
   x.fillStyle='#9aa5b6'; x.font=`500 40px ${F}`; x.fillText(hideSum?'Заказов в час':'Доход в час',128,1068);
   x.fillStyle='#f3f6fa'; x.font=`800 64px ${F}`; const v=hideSum?fmt(Math.round(ordHour*10)/10):money(Math.round(perHour)); x.textAlign='right'; x.fillText(v,952,1074); x.textAlign='left';
-  x.fillStyle='#00a8ff'; rr(80,1218,64,64,18); x.fill();
-  x.save(); x.translate(112,1251); x.scale(.4,.4); x.translate(-50,-54); x.fillStyle='#ffffff'; x.fill(new Path2D('M51 54 C43 32, 31 19, 20 22 C8 25, 11 54, 24 72 C34 86, 48 90, 56 89 C69 87, 85 73, 88 48 C91 27, 81 18, 69 20 C59 22, 54 37, 51 54 Z')); x.restore();
+  x.fillStyle=AC; rr(80,1218,64,64,18); x.fill();
+  x.save(); x.translate(112,1251); x.scale(.4,.4); x.translate(-50,-54); x.fillStyle=ON; x.fill(new Path2D('M51 54 C43 32, 31 19, 20 22 C8 25, 11 54, 24 72 C34 86, 48 90, 56 89 C69 87, 85 73, 88 48 C91 27, 81 18, 69 20 C59 22, 54 37, 51 54 Z')); x.restore();
   x.fillStyle='#9aa5b6'; x.font=`500 32px ${F}`; x.fillText('Считаю смены в WORK LAVKA',164,1259);
   return c;
 }
@@ -3752,7 +3912,8 @@ async function shareImage(pd){
   toast('Картинка сохранена');
 }
 function shareDay(dateKey){
-  const t=sumShifts(db.shifts.filter(s=>s.date===dateKey));
+  if(activeService==='all') return;
+  const t=sumShifts(SH().filter(s=>s.date===dateKey));
   return shareImage({label:`День · ${fullDateLabel(dateKey)}`, t});
 }
 document.getElementById('shareBtn').addEventListener('click',()=>shareImage(getPeriodData()));
